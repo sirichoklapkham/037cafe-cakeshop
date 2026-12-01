@@ -1,0 +1,3824 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta name="gas-mode" content="<?= initialMode ?>" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>037Cafe & Studio | ร้านเค้กสไตล์เกม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wood-dark: #4b2b18;
+      --wood-mid: #7d4726;
+      --wood-light: #a76438;
+      --awning-orange: #c95b1e;
+      --awning-cream: #f7ead8;
+      --chalk-bg: #1c3135;
+      --cream: #fffaf2;
+      --accent: #d96426;
+      --green: #2e7d57;
+      --danger: #c93b3b;
+      --shadow: 0 14px 36px rgba(56, 30, 14, 0.22);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Kanit', sans-serif;
+      background: radial-gradient(circle at top, #fbf6ef 0%, #efe4d4 65%, #e2d1bc 100%);
+      color: #362013;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Top HUD */
+    .hud-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+      pointer-events: none;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+    .hud-pill {
+      background: rgba(255, 250, 242, 0.96);
+      border: 2px solid var(--wood-mid);
+      color: var(--wood-dark);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(56, 30, 14, 0.14);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .hud-pill:hover { transform: translateY(-1px); background: #fff; }
+    .hud-pill.primary { background: var(--accent); color: #fff; border-color: #9e3f0f; }
+    .hud-pill.dark { background: var(--chalk-bg); color: #fff8eb; border-color: #102023; }
+    .hud-pill.hidden { display: none; }
+    .cart-badge {
+      background: #fff;
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* Main Storefront Stage */
+    .viewport {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 14px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hint-banner {
+      margin-bottom: 12px;
+      background: rgba(255, 250, 242, 0.94);
+      border: 1.5px dashed var(--wood-light);
+      color: var(--wood-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      text-align: center;
+      max-width: 94vw;
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(56, 30, 14, 0.08);
+    }
+
+    /* Smooth Camera Container */
+    .scene-camera {
+      width: min(860px, 96vw);
+      position: relative;
+      transform-origin: center 44%;
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+      will-change: transform;
+    }
+    .scene-camera.zoom-cabinet {
+      transform: scale(1.32) translateY(2%);
+    }
+    .scene-camera.zoom-menu {
+      transform: scale(1.42) translate(-20%, -18%);
+    }
+
+    /* Bakery Building (Matches Illustration Proportions) */
+    .bakery-shop {
+      position: relative;
+      width: 100%;
+      padding-bottom: 20px;
+    }
+
+    /* Awning Roof */
+    .awning-wrap {
+      position: relative;
+      z-index: 6;
+      margin: 0 -10px -8px;
+      filter: drop-shadow(0 8px 10px rgba(60, 28, 10, 0.24));
+    }
+    .awning-top {
+      height: 102px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--awning-orange) 0 46px,
+        var(--awning-cream) 46px 92px
+      );
+      clip-path: polygon(3.5% 0%, 96.5% 0%, 100% 100%, 0% 100%);
+      border-top: 7px solid var(--wood-dark);
+      position: relative;
+    }
+    .awning-scallops {
+      height: 18px;
+      background: repeating-linear-gradient(
+        90deg,
+        #a84612 0 46px,
+        #e8d5bd 46px 92px
+      );
+      border-radius: 0 0 18px 18px;
+    }
+    .shop-sign {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      background: var(--chalk-bg);
+      border: 4px solid #f7ead8;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 2px #47686e;
+      border-radius: 22px;
+      padding: 8px 24px;
+      text-align: center;
+      color: #fffaf2;
+      min-width: 240px;
+      max-width: 84%;
+    }
+    .shop-sign .sub {
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      color: #f4be7e;
+      text-transform: uppercase;
+    }
+    .shop-sign .title {
+      font-family: 'Mali', cursive;
+      font-size: clamp(17px, 2.8vw, 25px);
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    /* Main Wood Frame & Glass Showcase */
+    .shop-body {
+      background: linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+      border-radius: 8px 8px 14px 14px;
+      padding: 14px 16px 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .display-case {
+      background: linear-gradient(180deg, #b6d1d2 0%, #cee0dc 32%, #c4d2cd 100%);
+      border: 7px solid var(--wood-dark);
+      border-radius: 8px;
+      padding: 8px 10px 10px;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: inset 0 12px 24px rgba(25, 50, 54, 0.25);
+      transition: box-shadow 0.25s ease;
+    }
+    .display-case:hover {
+      box-shadow: inset 0 12px 24px rgba(25, 50, 54, 0.18), 0 0 0 4px rgba(244, 190, 126, 0.6);
+    }
+    .display-case::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.03) 38%, transparent 56%);
+      pointer-events: none;
+    }
+
+    .cabinet-zoom-hint {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      z-index: 6;
+      background: rgba(28, 49, 53, 0.82);
+      color: #ffd79e;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* 4 Compact Shelves Showing ALL Cakes at a Glance */
+    .shelf-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-evenly;
+      gap: 8px;
+      height: 82px;
+      padding: 6px 8px 0;
+      border-bottom: 9px solid #8a512a;
+      box-shadow: 0 4px 6px rgba(45, 22, 8, 0.2);
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .shelf-row:last-child {
+      margin-bottom: 0;
+      padding-right: 175px; /* กันป้าย MENU ทับเค้กชั้นล่างขวา */
+    }
+    .shelf-empty {
+      width: 100%;
+      text-align: center;
+      font-size: 11px;
+      color: rgba(34, 58, 60, 0.45);
+      padding-bottom: 18px;
+    }
+
+    /* Miniature Cake Item on Storefront Shelf */
+    .cake-mini {
+      flex: 1 1 0;
+      max-width: 112px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 2px;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.18s ease;
+    }
+    .cake-mini:hover { transform: translateY(-3px) scale(1.04); }
+    .cake-mini.sold-out { opacity: 0.5; filter: grayscale(0.5); }
+
+    .cake-mini-img-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 72px;
+      height: 50px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .cake-mini-img {
+      width: 100%;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 10px 10px 5px 5px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      background: #fff9f0;
+      box-shadow: 0 3px 5px rgba(45, 22, 8, 0.25);
+    }
+    .cake-mini-plate {
+      width: 86%;
+      max-width: 78px;
+      height: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #d8cdbf 100%);
+      border-radius: 50%;
+      margin-top: -2px;
+      box-shadow: 0 2px 3px rgba(0,0,0,0.2);
+    }
+    .cake-mini-label {
+      margin-top: 2px;
+      max-width: 100%;
+      background: rgba(255, 250, 242, 0.94);
+      border: 1px solid #cfa57a;
+      border-radius: 5px;
+      padding: 0px 4px;
+      font-size: 9.5px;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--wood-dark);
+    }
+    .mini-stock {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--green);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0 5px;
+      line-height: 15px;
+      border-radius: 999px;
+      box-shadow: 0 2px 3px rgba(0,0,0,0.25);
+    }
+    .mini-stock.low { background: #d97706; }
+    .mini-stock.out { background: var(--danger); }
+
+    /* Wood Counter Panels */
+    .wood-counter {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 2px 2px 0;
+    }
+    .wood-panel {
+      height: 76px;
+      background: linear-gradient(180deg, #965730 0%, #784221 100%);
+      border: 4px solid #592f15;
+      border-radius: 6px;
+      box-shadow: inset 0 0 0 3px rgba(255, 224, 185, 0.14);
+    }
+
+    /* Decorative Props on Left (Matching Illustration) */
+    .deco-bush {
+      position: absolute;
+      left: -26px;
+      bottom: 14px;
+      width: 56px;
+      height: 68px;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+    .deco-cake-left {
+      position: absolute;
+      left: 10px;
+      bottom: 6px;
+      width: 62px;
+      height: 54px;
+      z-index: 10;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 5px rgba(45, 22, 8, 0.24));
+    }
+
+    /* Floor-Standing A-Frame Chalkboard MENU (Always Front-Right!) */
+    .menu-board {
+      position: absolute;
+      right: -8px;
+      bottom: 2px;
+      width: 192px;
+      background: #c86125;
+      padding: 7px 7px 11px;
+      border-radius: 10px;
+      box-shadow: 0 12px 26px rgba(34, 18, 8, 0.38);
+      transform: rotate(2deg);
+      cursor: pointer;
+      z-index: 16;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .menu-board::after {
+      content: '';
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: -8px;
+      height: 10px;
+      border-left: 6px solid #9c4717;
+      border-right: 6px solid #9c4717;
+      pointer-events: none;
+    }
+    .menu-board:hover {
+      transform: rotate(0deg) scale(1.05) translateY(-4px);
+    }
+    .menu-slate {
+      background: var(--chalk-bg);
+      border-radius: 6px;
+      padding: 8px 8px 9px;
+      color: #f8f1e5;
+      min-height: 166px;
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-slate h3 {
+      margin: 0 0 6px;
+      text-align: center;
+      font-family: 'Mali', cursive;
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: #ffd79e;
+      border-bottom: 1.5px dashed rgba(255, 215, 158, 0.4);
+      padding-bottom: 3px;
+    }
+    .menu-mini-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 10.5px;
+      padding: 2.5px 0;
+      border-bottom: 1px dotted rgba(255,255,255,0.14);
+    }
+    .menu-mini-row span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .menu-cta {
+      margin-top: auto;
+      padding-top: 6px;
+      text-align: center;
+      font-size: 10px;
+      color: #ffd79e;
+    }
+
+    /* ==========================================
+       ZOOMED-IN CABINET OVERLAY (กดเข้าตู้เพื่อดูละเอียด)
+       ========================================== */
+    .cabinet-zoom-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(32, 18, 10, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+    }
+    .cabinet-zoom-overlay.open {
+      display: flex;
+      animation: fadeOverlay 0.25s ease;
+    }
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .cabinet-closeup {
+      width: min(880px, 100%);
+      max-height: 92dvh;
+      background: linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+      border: 4px solid #3f2212;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.48);
+      animation: zoomCabinetIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes zoomCabinetIn {
+      from { opacity: 0; transform: scale(0.84); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .closeup-header {
+      background: var(--wood-dark);
+      color: #fffaf2;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .closeup-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .closeup-glass {
+      background: linear-gradient(180deg, #b8d3d4 0%, #d3e3df 35%, #c5d4cf 100%);
+      margin: 10px;
+      border-radius: 12px;
+      border: 5px solid var(--wood-dark);
+      padding: 10px;
+      overflow-y: auto;
+      flex: 1;
+      box-shadow: inset 0 10px 24px rgba(25, 50, 54, 0.2);
+    }
+    .closeup-shelf-block {
+      margin-bottom: 12px;
+    }
+    .closeup-shelf-block:last-child { margin-bottom: 0; }
+    .closeup-shelf-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #294447;
+      margin: 0 0 6px 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .closeup-shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 10px;
+      padding: 8px 8px 10px;
+      border-bottom: 10px solid #8a512a;
+      border-radius: 6px 6px 0 0;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .closeup-cake-card {
+      background: #fffaf2;
+      border: 2px solid #d9b896;
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 5px 12px rgba(56, 30, 14, 0.14);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .closeup-cake-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+    .closeup-cake-card.sold-out { opacity: 0.56; filter: grayscale(0.45); }
+    .closeup-cake-card img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #ead8c4;
+    }
+    .closeup-stock {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--green);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.24);
+    }
+    .closeup-stock.low { background: #d97706; }
+    .closeup-stock.out { background: var(--danger); }
+    .closeup-cake-name {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--wood-dark);
+      line-height: 1.25;
+    }
+    .closeup-cake-price {
+      margin-top: 2px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .closeup-tap-tip {
+      margin-top: 4px;
+      font-size: 11px;
+      color: #6b4b36;
+      background: #f5e7d5;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Mobile Bottom Dock */
+    .mobile-dock { display: none; }
+
+    /* ==========================================
+       MOBILE STOREFRONT (เห็นร้านครบทั้งหลัง + ตู้เค้ก 4 ชั้น + ป้าย MENU ใน 1 จอ!)
+       ========================================== */
+    @media (max-width: 720px) {
+      .hud-bar {
+        padding: calc(8px + env(safe-area-inset-top)) 10px 6px;
+      }
+      .hud-bar .desktop-only { display: none; }
+
+      .viewport {
+        justify-content: center;
+        padding: calc(44px + env(safe-area-inset-top)) 8px calc(78px + env(safe-area-inset-bottom));
+      }
+
+      .hint-banner {
+        font-size: 11.5px;
+        padding: 5px 11px;
+        margin-bottom: 10px;
+        line-height: 1.35;
+      }
+
+      .scene-camera {
+        width: 100%;
+        max-width: 440px;
+      }
+      .scene-camera.zoom-cabinet {
+        transform: scale(1.24) translateY(3%);
+      }
+      .scene-camera.zoom-menu {
+        transform: scale(1.34) translate(-16%, -16%);
+      }
+
+      .bakery-shop { padding-bottom: 14px; }
+
+      /* Compact Striped Awning */
+      .awning-wrap { margin: 0 -4px -5px; }
+      .awning-top {
+        height: 68px;
+        border-top-width: 5px;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--awning-orange) 0 24px,
+          var(--awning-cream) 24px 48px
+        );
+      }
+      .awning-scallops {
+        height: 12px;
+        background: repeating-linear-gradient(
+          90deg,
+          #a84612 0 24px,
+          #e8d5bd 24px 48px
+        );
+      }
+      .shop-sign {
+        min-width: 192px;
+        padding: 5px 14px;
+        border-width: 3px;
+        border-radius: 15px;
+      }
+      .shop-sign .sub { font-size: 8.5px; letter-spacing: 2px; }
+      .shop-sign .title { font-size: 15.5px; }
+
+      /* Compact Wood Showcase Holding ALL 4 Shelves at Once */
+      .shop-body {
+        padding: 8px 8px 10px;
+        border-radius: 6px 6px 12px 12px;
+      }
+      .display-case {
+        border-width: 5px;
+        padding: 5px 5px 6px;
+      }
+      .cabinet-zoom-hint {
+        font-size: 9px;
+        padding: 1px 6px;
+        top: 4px;
+        right: 5px;
+      }
+
+      .shelf-row {
+        height: 58px;
+        gap: 4px;
+        padding: 4px 4px 0;
+        border-bottom-width: 6px;
+        margin-bottom: 4px;
+      }
+      .shelf-row:last-child {
+        padding-right: 112px; /* เว้นมุมขวาล่างให้ป้าย MENU เหมือนในรูป */
+      }
+      .cake-mini { max-width: 78px; }
+      .cake-mini-img-wrap { max-width: 54px; height: 35px; }
+      .cake-mini-img { height: 34px; border-width: 1.5px; border-radius: 7px 7px 4px 4px; }
+      .cake-mini-plate { height: 4px; max-width: 58px; }
+      .cake-mini-label {
+        font-size: 8px;
+        padding: 0 3px;
+        border-radius: 4px;
+        margin-top: 1px;
+      }
+      .mini-stock {
+        font-size: 8px;
+        line-height: 13px;
+        padding: 0 4px;
+        top: -3px;
+        right: -3px;
+      }
+
+      /* 4-Panel Wooden Counter */
+      .wood-counter {
+        margin-top: 8px;
+        gap: 6px;
+      }
+      .wood-panel {
+        height: 56px;
+        border-width: 3px;
+        border-radius: 5px;
+      }
+
+      /* Left Deco Cake & Bush */
+      .deco-bush { left: -12px; bottom: 8px; width: 34px; height: 42px; }
+      .deco-cake-left { left: 6px; bottom: 4px; width: 42px; height: 38px; }
+
+      /* Front-Right Standing MENU Board (Kept Right in Front of the Shop!) */
+      .menu-board {
+        right: -2px;
+        bottom: 0px;
+        width: 112px;
+        padding: 5px 5px 7px;
+        border-radius: 8px;
+        transform: rotate(2deg);
+      }
+      .menu-board::after {
+        bottom: -6px;
+        height: 7px;
+        border-left-width: 4px;
+        border-right-width: 4px;
+      }
+      .menu-slate {
+        min-height: 112px;
+        padding: 5px 6px 6px;
+        border-radius: 5px;
+      }
+      .menu-slate h3 {
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        margin-bottom: 3px;
+        padding-bottom: 2px;
+      }
+      .menu-mini-row {
+        font-size: 8px;
+        padding: 1.5px 0;
+      }
+      .menu-cta {
+        font-size: 8px;
+        padding-top: 3px;
+      }
+
+      /* Zoomed-in Cabinet Cards on Mobile */
+      .closeup-shelf-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      /* Mobile Bottom Navigation Dock */
+      .mobile-dock {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 70;
+        background: rgba(255, 250, 242, 0.97);
+        border-top: 2px solid #d5bca3;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -6px 20px rgba(56, 30, 14, 0.14);
+        backdrop-filter: blur(8px);
+      }
+      .dock-btn {
+        background: transparent;
+        border: none;
+        border-radius: 12px;
+        padding: 5px 4px;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--wood-dark);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+        position: relative;
+      }
+      .dock-btn .ico { font-size: 19px; line-height: 1; }
+      .dock-btn.active { background: #f4e4d1; color: var(--accent); font-weight: 600; }
+      .dock-badge {
+        position: absolute;
+        top: 2px;
+        right: 16%;
+        background: var(--accent);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        min-width: 18px;
+        height: 18px;
+        line-height: 18px;
+        border-radius: 999px;
+        text-align: center;
+        padding: 0 5px;
+      }
+
+      /* Modals as Bottom Sheets */
+      .modal-backdrop {
+        padding: 0;
+        align-items: flex-end;
+      }
+      .modal-box, .modal-box.wide {
+        width: 100%;
+        max-height: 92dvh;
+        border-radius: 22px 22px 0 0;
+        border-width: 3px 0 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .modal-body { padding: 14px; }
+      input, select, textarea { font-size: 16px; }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 17, 10, 0.64);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--cream);
+      border: 3px solid var(--wood-mid);
+      border-radius: 20px;
+      width: min(680px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.24s ease;
+    }
+    .modal-box.wide { width: min(920px, 100%); }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      background: var(--wood-dark);
+      color: #fffaf2;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .modal-header h2 { margin: 0; font-size: 17px; font-weight: 600; }
+    .close-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-body { padding: 18px; }
+
+    /* Gallery & Cake Detail */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 680px) {
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    .gallery-main {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid #e2cbb1;
+      background: #fff;
+    }
+    .gallery-thumbs {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .gallery-thumbs img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .gallery-thumbs img.active { border-color: var(--accent); }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-height: 42px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-dark { background: var(--chalk-bg); color: #fff; }
+    .btn-blue { background: #1d63b8; color: #fff; }
+    .btn-outline { background: #fff; color: var(--wood-dark); border: 1.5px solid #cbb198; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; min-height: 34px; font-size: 12px; border-radius: 8px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .form-full { grid-column: 1 / -1; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; color: var(--wood-dark); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #d5bca3;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .drive-box {
+      background: #eef6ff;
+      border: 1.5px solid #9ec5fe;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .drive-box-title {
+      font-weight: 600;
+      color: #164e96;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    /* Full Menu Modal */
+    .menu-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .menu-item-card {
+      background: #fff;
+      border: 1.5px solid #e6d2bc;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-item-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      background: #fff8ef;
+    }
+    .menu-item-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    /* Admin Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid #d5bca3;
+      background: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tab-btn.active { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #e5d2be;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .owner-only-box {
+      background: #fff4e5;
+      border: 1.5px dashed #d97706;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .pill-info {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3e4d2;
+      color: var(--wood-dark);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--chalk-bg);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 200;
+      transition: transform 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+<style id="ui-polish-v3">
+  /* 1. แก้แจ้งเตือนค้างด้านล่าง: ย้ายขึ้นด้านบน + ซ่อนสนิทด้วย opacity/visibility */
+  .toast {
+    position: fixed !important;
+    top: calc(14px + env(safe-area-inset-top)) !important;
+    bottom: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%) translateY(-20px) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease !important;
+    z-index: 300 !important;
+    padding: 9px 16px !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0.01em !important;
+    white-space: nowrap !important;
+    max-width: 92vw !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .toast.show {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateX(-50%) translateY(0) !important;
+  }
+
+  /* 2. จัดหัวข้อ Modal และการเว้นวรรคตัวอักษรภาษาไทยให้อ่านสบายตา */
+  .modal-header {
+    padding: 12px 16px !important;
+    align-items: center !important;
+  }
+  .modal-header h2 {
+    font-size: 16.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.015em !important;
+    margin: 0 !important;
+  }
+  .modal-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .modal-title-group h2 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .modal-sub {
+    font-size: 12px;
+    font-weight: 400;
+    color: #f4be7e;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+  }
+
+  /* 3. หน้าเลือกเค้ก (#cakeModal) กระชับพอดีจอ ไม่ต้องเลื่อนลง */
+  #cakeModal .modal-box {
+    max-height: 92dvh;
+  }
+  #cakeModal .modal-body {
+    padding: 12px 14px 14px !important;
+  }
+  #cakeModal .detail-grid {
+    gap: 10px !important;
+  }
+  #cakeModal .gallery-main {
+    width: 100% !important;
+    height: clamp(165px, 27dvh, 220px) !important;
+    aspect-ratio: auto !important;
+    object-fit: cover !important;
+    border-radius: 14px !important;
+    display: block;
+  }
+  #cakeModal .has-multi-imgs .gallery-main {
+    height: clamp(140px, 22dvh, 185px) !important;
+  }
+  #cakeModal .gallery-thumbs {
+    margin-top: 6px !important;
+    gap: 6px !important;
+    padding-bottom: 2px !important;
+  }
+  #cakeModal .gallery-thumbs img {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 8px !important;
+  }
+
+  .detail-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .detail-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .detail-price {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+  }
+  .detail-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .detail-pills .pill-info {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    font-weight: 400;
+  }
+  .detail-desc {
+    margin: 0 !important;
+    font-size: 13.5px;
+    font-weight: 400;
+    color: #4f3322;
+    line-height: 1.58;
+    letter-spacing: 0.01em;
+    word-break: normal;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+  .detail-owner-inline {
+    background: #fff4e5;
+    border: 1px dashed #d97706;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #9a3412;
+    line-height: 1.45;
+  }
+
+  /* แถบเลือกจำนวนชิ้นในหน้าสั่งเค้ก */
+  .qty-picker-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fff4e6;
+    border: 1.5px solid #e7cfb4;
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+  .qty-picker-label {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .qty-picker-label b {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--wood-dark);
+  }
+  .qty-picker-label span {
+    font-size: 11.5px;
+    color: #7c5840;
+  }
+  .qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1.5px solid #d5bca3;
+    border-radius: 999px;
+    padding: 3px 5px;
+  }
+  .qty-step-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: #f5e6d6;
+    color: var(--wood-dark);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qty-step-btn:active { transform: scale(0.92); }
+  .qty-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .qty-step-val {
+    min-width: 24px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--wood-dark);
+  }
+
+  .detail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 2px;
+  }
+  .detail-actions .btn {
+    min-height: 42px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    border-radius: 12px;
+  }
+
+  /* ปรับการ์ดเมนูในป้าย MENU ให้บรรทัดสวยสม่ำเสมอ */
+  .menu-item-body {
+    padding: 11px 12px !important;
+    gap: 6px !important;
+  }
+  .menu-item-body b {
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+</style>
+<style id="roles-calendar-v4">
+  /* โหมดลูกค้าเลือกซื้ออย่างเดียว (?mode=customer) */
+  body.customer-only-mode .admin-entry-btn,
+  body.customer-only-mode #dockAdmin,
+  body.customer-only-mode #roleStatusBadge {
+    display: none !important;
+  }
+  @media (max-width: 720px) {
+    body.customer-only-mode .mobile-dock {
+      grid-template-columns: repeat(3, 1fr) !important;
+    }
+  }
+
+  /* กล่องลิงก์สำหรับแชร์แต่ละโหมด */
+  .share-links-panel {
+    background: linear-gradient(180deg, #fffdf9 0%, #fff4e4 100%);
+    border: 1.5px solid #e2c29d;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .share-links-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--wood-dark);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .share-links-sub {
+    font-size: 12px;
+    color: #6b4b36;
+    margin-bottom: 10px;
+    line-height: 1.45;
+  }
+  .share-link-item {
+    background: #fff;
+    border: 1px solid #e5d0b8;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .share-link-item:last-child { margin-bottom: 0; }
+  .share-link-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .share-link-badge {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--wood-dark);
+  }
+  .share-link-desc {
+    font-size: 11.5px;
+    color: #7c5840;
+  }
+  .share-link-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .share-link-input {
+    font-size: 12px !important;
+    padding: 7px 10px !important;
+    background: #f9f6f2 !important;
+    color: #4b2b18 !important;
+    border-radius: 8px !important;
+  }
+
+  /* การ์ดสรุปยอดขาย รายวัน / 7 วัน / 15 วัน / 1 เดือน */
+  .period-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 680px) {
+    .period-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .period-card {
+    background: #ffffff;
+    border: 1.5px solid #e6d5c3;
+    border-radius: 14px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-align: left;
+  }
+  .period-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .period-card.active {
+    background: #141c2b;
+    border-color: #141c2b;
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(20, 28, 43, 0.22);
+  }
+  .period-label {
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.82;
+    margin-bottom: 3px;
+  }
+  .period-rev {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  .period-card.active .period-rev { color: #fbbf24; }
+  .period-pcs {
+    font-size: 12px;
+    margin-top: 3px;
+    font-weight: 500;
+    color: var(--green);
+  }
+  .period-card.active .period-pcs { color: #6ee7b7; }
+
+  /* ปฏิทินสรุปยอดขายสไตล์โมเดิร์น (อ้างอิง layout รูปตัวอย่าง) */
+  .cal-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    margin-bottom: 14px;
+  }
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .cal-month-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .cal-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cal-nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+    color: #374151;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cal-nav-btn:hover { background: #e5e7eb; }
+  .cal-dark-pill {
+    background: #141c2b;
+    color: #fbbf24;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9ca3af;
+    margin-bottom: 8px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .cal-cell {
+    background: #f8fafc;
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    min-height: 76px;
+    padding: 6px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .cal-cell.empty {
+    background: transparent;
+    cursor: default;
+  }
+  .cal-cell:not(.empty):hover {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+  }
+  .cal-cell.selected {
+    border-color: #141c2b;
+    background: #fffbeb;
+    box-shadow: 0 4px 12px rgba(20, 28, 43, 0.1);
+  }
+  .cal-day-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+    min-height: 18px;
+  }
+  .cal-day-top.no-bag {
+    justify-content: center;
+  }
+  .cal-bag {
+    font-size: 13px;
+    line-height: 1;
+  }
+  .cal-day-num {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .cal-day-num.hot {
+    color: #e11d48;
+    font-weight: 700;
+  }
+  .cal-amt {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .cal-amt.none { color: #cbd5e1; }
+  .cal-pcs {
+    font-size: 10.5px;
+    color: #059669;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  .cal-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    margin-top: 2px;
+  }
+  .cal-dot.green { background: #10b981; }
+  .cal-dot.pink { background: #f43f5e; }
+
+  @media (max-width: 520px) {
+    .cal-card { padding: 12px 10px; }
+    .cal-grid, .cal-weekdays { gap: 4px; }
+    .cal-cell { min-height: 68px; padding: 5px 2px; border-radius: 10px; }
+    .cal-bag { font-size: 11px; }
+    .cal-day-num { font-size: 12px; }
+    .cal-amt { font-size: 10.5px; }
+    .cal-pcs { font-size: 9.5px; }
+  }
+
+  .sales-breakdown-box {
+    background: #fff;
+    border: 1.5px solid #e5d2be;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .cake-bar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px dashed #eddcc9;
+    font-size: 13px;
+  }
+  .cake-bar-row:last-child { border-bottom: none; }
+</style>
+<style id="order-channels-v5">
+  .channel-step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .channel-step-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--wood-dark);
+  }
+  .order-summary-preview {
+    background: #fffaf2;
+    border: 1.5px solid #e2c9ad;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #3e2517;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 165px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+  .channel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .channel-card {
+    background: #ffffff;
+    border: 1.5px solid #e2ccb3;
+    border-radius: 14px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  }
+  .channel-card.active {
+    border-color: var(--green);
+    background: #f5fcf8;
+    box-shadow: 0 6px 16px rgba(46, 125, 87, 0.12);
+  }
+  .channel-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .channel-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .channel-icon.copy { background: #f3e8dc; }
+  .channel-icon.line { background: #e3f8ec; }
+  .channel-icon.messenger { background: #e6f0ff; }
+  .channel-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .channel-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--wood-dark);
+    line-height: 1.3;
+  }
+  .channel-desc {
+    font-size: 12px;
+    color: #6b4b36;
+    line-height: 1.45;
+    margin-top: 2px;
+  }
+  .channel-sub-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .channel-sub-actions .btn {
+    flex: 1;
+    min-width: 130px;
+  }
+  .btn-line {
+    background: #06c755;
+    color: #ffffff;
+  }
+  .btn-messenger {
+    background: linear-gradient(135deg, #0084ff 0%, #6b4eff 100%);
+    color: #ffffff;
+  }
+  .channel-status-banner {
+    background: #e8f8ef;
+    border: 1px solid #9adbb7;
+    color: #166534;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin-bottom: 10px;
+    display: none;
+  }
+  .channel-status-banner.show {
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top HUD -->
+  <div class="hud-bar">
+    <div class="hud-group">
+      <span id="roleStatusBadge" class="hud-pill hidden"></span>
+    </div>
+    <div class="hud-group desktop-only">
+      <button class="hud-pill primary" onclick="openCartModal()">
+        🛒 ตะกร้าสั่งซื้อ <span id="cartCount" class="cart-badge">0</span>
+      </button>
+      <button id="desktopAdminBtn" class="hud-pill admin-entry-btn" onclick="openAdminEntry()">🔑 โหมดร้านค้า</button>
+    </div>
+  </div>
+
+  <!-- Game Storefront Stage (เห็นร้านครบทั้งหลัง + เค้กทุกชั้น + ป้าย MENU ในจอเดียว) -->
+  <main class="viewport">
+    <div id="hintBanner" class="hint-banner">
+      ✨ แตะที่ <b>ตู้เค้ก</b> เพื่อซูมเข้าไปดูเค้กแต่ละชิ้น หรือแตะ <b>ป้าย MENU</b> หน้าร้าน
+    </div>
+
+    <div id="sceneCamera" class="scene-camera">
+      <section class="bakery-shop">
+        <!-- Decorative Bush on Left -->
+        <svg class="deco-bush" viewBox="0 0 80 100" fill="none">
+          <circle cx="38" cy="58" r="26" fill="#466e69"/>
+          <circle cx="56" cy="48" r="20" fill="#5e8c85"/>
+          <circle cx="24" cy="42" r="18" fill="#6b9c94"/>
+          <circle cx="44" cy="74" r="20" fill="#325551"/>
+        </svg>
+
+        <!-- Awning & Shop Sign -->
+        <div class="awning-wrap">
+          <div class="awning-top">
+            <div class="shop-sign">
+              <div class="sub">WARM BAKERY</div>
+              <div id="shopTitleDisplay" class="title">037Cafe & Studio</div>
+            </div>
+          </div>
+          <div class="awning-scallops"></div>
+        </div>
+
+        <!-- Wood Frame + 4-Tier Display Case + 4-Panel Counter -->
+        <div class="shop-body">
+          <div id="displayCase" class="display-case" onclick="openCabinetZoom()">
+            <span class="cabinet-zoom-hint">🔍 แตะเพื่อซูมเข้าตู้</span>
+            <div class="shelf-row" id="shelf-1"></div>
+            <div class="shelf-row" id="shelf-2"></div>
+            <div class="shelf-row" id="shelf-3"></div>
+            <div class="shelf-row" id="shelf-4"></div>
+          </div>
+
+          <div class="wood-counter">
+            <div class="wood-panel"></div>
+            <div class="wood-panel"></div>
+            <div class="wood-panel"></div>
+            <div class="wood-panel"></div>
+          </div>
+        </div>
+
+        <!-- Decorative 2-Tier Cake on Bottom-Left -->
+        <svg class="deco-cake-left" viewBox="0 0 120 100" fill="none">
+          <ellipse cx="60" cy="88" rx="46" ry="9" fill="#efe6da"/>
+          <rect x="22" y="56" width="76" height="30" rx="8" fill="#e68a35"/>
+          <path d="M22 64 Q38 72 54 64 T86 64 L98 64 L98 56 Q98 50 90 50 L30 50 Q22 50 22 56 Z" fill="#fffaf2"/>
+          <rect x="34" y="34" width="52" height="20" rx="6" fill="#ee9a45"/>
+          <path d="M34 40 Q47 46 60 40 T86 40 L86 34 Q86 28 78 28 L42 28 Q34 28 34 34 Z" fill="#fffaf2"/>
+          <path d="M52 28 Q60 12 68 28 Z" fill="#fff3d6"/>
+        </svg>
+
+        <!-- Standing A-Frame Chalkboard MENU Sign (Front-Right of Storefront) -->
+        <div id="menuBoard" class="menu-board" onclick="handleMenuBoardClick(event)">
+          <div class="menu-slate">
+            <h3>MENU</h3>
+            <div id="miniMenuList"></div>
+            <div class="menu-cta">👆 แตะดูเมนู</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Zoomed-In Glass Cabinet Inspector (ส่องตู้เค้กแบบละเอียดทีละชั้น) -->
+  <div id="cabinetZoomOverlay" class="cabinet-zoom-overlay" onclick="if(event.target===this) closeCabinetZoom()">
+    <div class="cabinet-closeup">
+      <div class="closeup-header">
+        <h2>🍰 ตู้เค้กหน้าร้าน — แตะเค้กเพื่อดูรูปจริง</h2>
+        <button class="hud-pill dark" style="padding:6px 12px; font-size:12px;" onclick="closeCabinetZoom()">⬅ ถอยออกหน้าร้าน</button>
+      </div>
+      <div id="closeupGlassBody" class="closeup-glass"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Dock -->
+  <nav class="mobile-dock">
+    <button class="dock-btn active" id="dockShop" onclick="handleDockShop()">
+      <span class="ico">🏪</span><span>หน้าร้าน</span>
+    </button>
+    <button class="dock-btn" id="dockMenu" onclick="handleMenuBoardClick(event)">
+      <span class="ico">📋</span><span>เมนู</span>
+    </button>
+    <button class="dock-btn" id="dockCart" onclick="openCartModal()">
+      <span class="ico">🛒</span><span>ตะกร้า</span>
+      <span id="mobileCartCount" class="dock-badge" style="display:none;">0</span>
+    </button>
+    <button class="dock-btn" id="dockAdmin" onclick="openAdminEntry()">
+      <span class="ico">🔑</span><span>ร้านค้า</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Full Menu -->
+  <div id="menuModal" class="modal-backdrop">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <div class="modal-title-group"><h2>📋 เมนูเค้กพร้อมขาย</h2><span class="modal-sub">037Cafe &amp; Studio</span></div>
+        <button class="close-btn" onclick="closeModal('menuModal', true)">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="fullMenuGrid" class="menu-card-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cake Detail & Multi-Photo Gallery -->
+  <div id="cakeModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="detailTitle">รายละเอียดเค้ก</h2>
+        <button class="close-btn" onclick="closeModal('cakeModal', false)">✕</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Cake Card Preview (PNG for Chat Ordering) -->
+  <div id="cardModal" class="modal-backdrop">
+    <div class="modal-box" style="width:min(460px,100%)">
+      <div class="modal-header">
+        <h2>🖼️ การ์ดเค้กสำหรับส่งแชทสั่งซื้อ</h2>
+        <button class="close-btn" onclick="closeModal('cardModal', false)">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center">
+        <img id="cardPreviewImg" style="width:100%; border-radius:14px; box-shadow:0 8px 20px rgba(0,0,0,0.18);" alt="Cake Card" />
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap;">
+          <a id="cardDownloadLink" download="037cafe-cake-card.png" class="btn btn-primary" style="flex:1">⬇ บันทึกรูปการ์ด (.PNG)</a>
+          <button class="btn btn-green" style="flex:1" onclick="openShopLineChat()">💬 เปิดแชท LINE ร้าน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cart & Checkout -->
+  <div id="cartModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🛒 ตะกร้าสั่งซื้อเค้ก</h2>
+        <button class="close-btn" onclick="closeModal('cartModal', false)">✕</button>
+      </div>
+      <div class="modal-body" id="cartBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: PIN Login -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal-box" style="width:min(380px,100%)">
+      <div class="modal-header">
+        <h2>🔐 เข้าสู่โหมดร้านค้า</h2>
+        <button class="close-btn" onclick="closeModal('pinModal', false)">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0; font-size:13px; color:#6b4b36;">
+          • พนักงาน PIN: <b>1234</b> (เพิ่ม/แก้เค้ก ปรับสต็อก ดูออเดอร์)<br>
+          • เจ้าของร้าน PIN: <b>0377</b> (ทุกสิทธิ์ + วันที่ทำ/วันลงขาย + เชื่อม Drive/LINE)
+        </p>
+        <label>กรอกรหัส PIN</label>
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="กรอกรหัส PIN" onkeydown="if(event.key==='Enter') submitPin()" />
+        <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="submitPin()">เข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Staff / Owner Dashboard -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h2 id="adminTitle">⚙️ จัดการร้านค้า</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-sm btn-danger" onclick="logoutAdmin()">ออก</button>
+          <button class="close-btn" onclick="closeModal('adminModal', false)">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">`n          <button class="tab-btn" id="tabSales" onclick="switchAdminTab('sales')" style="display:none">📊 สรุปยอด &amp; ปฏิทิน</button>
+          <button class="tab-btn active" id="tabCakes" onclick="switchAdminTab('cakes')">🍰 จัดการเค้ก & สต็อก</button>
+          <button class="tab-btn" id="tabAdd" onclick="switchAdminTab('add')">➕ เพิ่ม / แก้ไขเค้ก</button>
+          <button class="tab-btn" id="tabOrders" onclick="switchAdminTab('orders')">📦 ออเดอร์ลูกค้า</button>
+          <button class="tab-btn" id="tabSettings" onclick="switchAdminTab('settings')" style="display:none">👑 ตั้งค่า Drive & LINE</button>
+        </div>
+        <div id="adminTabContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'cafe037_state_v2';
+
+    function makeCakeSvg(bg, baseColor, creamColor, toppingColor, emoji) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+        <rect width="240" height="180" rx="18" fill="${bg}"/>
+        <ellipse cx="120" cy="148" rx="84" ry="16" fill="#e5d7c6"/>
+        <rect x="52" y="76" width="136" height="66" rx="16" fill="${baseColor}"/>
+        <path d="M52 92 Q70 108 88 92 T124 92 T160 92 T188 92 L188 76 Q188 60 172 60 L68 60 Q52 60 52 76 Z" fill="${creamColor}"/>
+        <circle cx="95" cy="56" r="11" fill="${toppingColor}"/>
+        <circle cx="120" cy="50" r="13" fill="${toppingColor}"/>
+        <circle cx="145" cy="56" r="11" fill="${toppingColor}"/>
+        <text x="120" y="128" font-size="24" text-anchor="middle">${emoji}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_CAKES = [
+      {
+        id: 'CAKE-CARROT', name: 'เค้กแครอท', price: 85, stock: 6, shelf: 1,
+        desc: 'เค้กแครอทโฮมเมดเนื้อฉ่ำ หอมชินนามอน ตัดกับครีมชีสฟรอสติ้งละมุนๆ',
+        images: [makeCakeSvg('#fff4e6', '#d97b29', '#fffdf8', '#f26419', '🥕')],
+        driveFolderUrl: 'https://drive.google.com/drive/folders/1zD0zwQhYwvGnDk1fy5rmg_P9Fg4eoMKV?usp=drive_link',
+        bakedDate: new Date().toISOString().slice(0, 10), sellDate: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'CAKE-1', name: 'สตรอว์เบอร์รีชอร์ตเค้ก', price: 85, stock: 5, shelf: 1,
+        desc: 'สปันจ์วานิลลานุ่มๆ ครีมสดแท้หอมมัน พร้อมสตรอว์เบอร์รีสดลูกโต',
+        images: [makeCakeSvg('#fff3ee', '#f6d1b3', '#ffffff', '#e63946', '🍓')],
+        driveFolderUrl: '',
+        bakedDate: new Date().toISOString().slice(0, 10), sellDate: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'CAKE-2', name: 'ช็อกโกแลตฟัดจ์หน้านิ่ม', price: 75, stock: 5, shelf: 2,
+        desc: 'ดาร์กช็อกโกแลตเข้มข้น 70% ราดซอสหน้านิ่มเยิ้มๆ ไม่หวานเลี่ยน',
+        images: [makeCakeSvg('#f6eee9', '#4a2511', '#2c1306', '#c97b36', '🍫')],
+        driveFolderUrl: '',
+        bakedDate: new Date().toISOString().slice(0, 10), sellDate: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'CAKE-3', name: 'ชีสเค้กหน้าไหม้บาสก์', price: 95, stock: 4, shelf: 2,
+        desc: 'ครีมชีสเต็มคำ อบผิวคาราเมลหอมๆ เนื้อเนียนละลายในปาก',
+        images: [makeCakeSvg('#fff8e8', '#f2cf8d', '#a65e26', '#f4d35e', '🧀')],
+        driveFolderUrl: '',
+        bakedDate: new Date().toISOString().slice(0, 10), sellDate: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'CAKE-4', name: 'มัทฉะเกียวโตครีมสด', price: 90, stock: 3, shelf: 3,
+        desc: 'ผงมัทฉะแท้จากอุจิ หอมเข้มข้น สลับชั้นครีมสดนุ่มละมุน',
+        images: [makeCakeSvg('#eef7ef', '#5d8a55', '#d7ebd2', '#3a5f34', '🍵')],
+        driveFolderUrl: '',
+        bakedDate: new Date().toISOString().slice(0, 10), sellDate: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'CAKE-5', name: 'เค้กส้มแมนดารินซอสฉ่ำ', price: 65, stock: 7, shelf: 3,
+        desc: 'ซอสส้มเปรี้ยวอมหวานสดชื่น ท็อปด้วยเนื้อส้มแมนดารินเต็มชิ้น',
+        images: [makeCakeSvg('#fff4e5', '#f9c784', '#f77f00', '#ff9f1c', '🍊')],
+        driveFolderUrl: '',
+        bakedDate: new Date().toISOString().slice(0, 10), sellDate: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'CAKE-6', name: 'บลูเบอร์รีครัมเบิ้ลพาย', price: 80, stock: 4, shelf: 4,
+        desc: 'ฐานบิสกิตเนยสด ครีมชีสเนียนๆ และซอสบลูเบอร์รีโฮมเมด',
+        images: [makeCakeSvg('#f2effa', '#d7b48a', '#6d597a', '#355070', '🫐')],
+        driveFolderUrl: '',
+        bakedDate: new Date().toISOString().slice(0, 10), sellDate: new Date().toISOString().slice(0, 10)
+      }
+    ];
+
+    let state = {
+      cakes: [],
+      orders: [],
+      cart: [],
+      settings: {
+        shopName: '037Cafe & Studio',
+        deliveryFee: 10,
+        lineOaId: '@037cafe',
+        messengerUrl: 'm.me/181912898332913',
+        gasUrl: 'https://script.google.com/macros/s/AKfycbzw8qED5Ait4QwiHcjS3vBUEHUWk0OR4jsK9TuttiWtm1BOVauDRrUchAxlNXyXCgvK/exec',
+        rootDriveFolder: '',
+        lineToken: '',
+        lineToId: '',
+        staffPin: '1234',
+        ownerPin: '0377'
+      },
+      cameraMode: 'overview',
+      role: null,
+      adminTab: 'cakes',
+      editingCakeId: null,
+      tempImages: []
+    };
+
+    function isRunningInGAS() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+    function hasBackend() {
+      return isRunningInGAS() || Boolean((state.settings.gasUrl || '').trim());
+    }
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        cakes: state.cakes,
+        orders: state.orders,
+        settings: state.settings
+      }));
+    }
+
+    function callBackend(action, payload = {}) {
+      return new Promise((resolve, reject) => {
+        if (isRunningInGAS()) {
+          const r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+          if (action === 'init') r.apiGetInitialData();
+          else if (action === 'saveCake') r.apiSaveCake(payload.cake);
+          else if (action === 'deleteCake') r.apiDeleteCake(payload.id);
+          else if (action === 'adjustStock') r.apiAdjustStock(payload.id, payload.delta);
+          else if (action === 'createOrder') r.apiCreateOrder(payload.order);
+          else if (action === 'updateOrderStatus') r.apiUpdateOrderStatus(payload.orderId, payload.status, payload.updatedBy || '', payload.order || null);
+          else if (action === 'saveSettings') r.apiSaveSettings(payload.settings);
+          else if (action === 'driveImages') r.apiFetchDriveFolderImages(payload.folder || '');
+          else if (action === 'findDriveByName') r.apiFindDriveImagesByCakeName(payload.name || '', payload.rootFolder || '');
+          else if (action === 'syncAllDrive') r.apiSyncAllDriveImages();
+          else if (action === 'imageBase64') r.apiGetImageBase64(payload.fileId || '');
+          else resolve({ ok: false, error: 'Unknown GAS action' });
+          return;
+        }
+        const gasUrl = (state.settings.gasUrl || '').trim();
+        if (!gasUrl) { resolve({ ok: false, localOnly: true }); return; }
+
+        if (action === 'init') {
+          fetch(gasUrl + '?action=init').then(res => res.json()).then(resolve).catch(reject);
+          return;
+        }
+        fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action }, payload))
+        }).then(res => res.json()).then(resolve).catch(reject);
+      });
+    }
+
+        // ==========================================
+    // ระบบลิงก์แชร์แต่ละโหมด (เจ้าของร้าน / พนักงาน / ลูกค้าเลือกซื้ออย่างเดียว)
+    // ==========================================
+    function detectInitialMode() {
+      const urlParams = new URLSearchParams(window.location.search);
+      let m = (urlParams.get('mode') || '').toLowerCase().trim();
+
+      if (!m && window.location.hash) {
+        const cleanHash = window.location.hash.replace(/^#/, '').toLowerCase().trim();
+        if (cleanHash.startsWith('mode=')) m = cleanHash.slice(5);
+        else if (['owner', 'staff', 'customer'].includes(cleanHash)) m = cleanHash;
+      }
+
+      if (!m) {
+        const meta = document.querySelector('meta[name="gas-mode"]');
+        const raw = meta ? (meta.getAttribute('content') || '').trim() : '';
+        if (raw && !raw.startsWith('<?')) m = raw.toLowerCase();
+      }
+      return ['owner', 'staff', 'customer'].includes(m) ? m : '';
+    }
+
+    function applyInitialMode(mode) {
+      if (!mode) return;
+      state.appMode = mode;
+
+      if (mode === 'customer') {
+        state.role = null;
+        document.body.classList.add('customer-only-mode');
+        updateRoleBadge();
+      } else if (mode === 'staff') {
+        document.body.classList.remove('customer-only-mode');
+        if (state.role !== 'staff' && state.role !== 'owner') {
+          openPinPromptForMode('staff');
+        } else {
+          openAdminDashboard();
+        }
+      } else if (mode === 'owner') {
+        document.body.classList.remove('customer-only-mode');
+        if (state.role !== 'owner') {
+          openPinPromptForMode('owner');
+        } else {
+          openAdminDashboard();
+        }
+      }
+    }
+
+    function openPinPromptForMode(targetRole) {
+      state.pendingRole = targetRole || null;
+      const titleEl = document.querySelector('#pinModal .modal-header h2');
+      if (titleEl) {
+        titleEl.textContent = targetRole === 'owner'
+          ? '👑 เข้าสู่โหมดเจ้าของร้าน'
+          : (targetRole === 'staff' ? '🧑‍🍳 เข้าสู่โหมดพนักงาน' : '🔐 เข้าสู่โหมดร้านค้า');
+      }
+      document.getElementById('pinInput').value = '';
+      openModal('pinModal');
+      setTimeout(() => document.getElementById('pinInput').focus(), 120);
+    }
+
+    function getBaseShareUrl() {
+      const customBase = (state.settings.shareBaseUrl || '').trim();
+      if (customBase) return customBase.split('?')[0].split('#')[0];
+      if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('googleusercontent.com')) {
+        return window.location.origin + window.location.pathname;
+      }
+      if (state.settings.gasUrl) {
+        return state.settings.gasUrl.split('?')[0];
+      }
+      return window.location.href.split('?')[0].split('#')[0];
+    }
+
+    function buildModeLinks() {
+      const base = getBaseShareUrl();
+      const sep = base.includes('?') ? '&' : '?';
+      return {
+        owner: base + sep + 'mode=owner',
+        staff: base + sep + 'mode=staff',
+        customer: base + sep + 'mode=customer'
+      };
+    }
+
+    function copyShareLink(inputId, label) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.select();
+      el.setSelectionRange(0, 99999);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).catch(() => document.execCommand('copy'));
+      } else {
+        document.execCommand('copy');
+      }
+      showToast(`คัดลอกลิงก์ "${label}" เรียบร้อยแล้ว 📋`);
+    }
+
+    function renderShareLinksCard() {
+      const links = buildModeLinks();
+      return `
+        <div class="share-links-panel">
+          <div class="share-links-title">🔗 ลิงก์สำหรับแชร์แยกตามสิทธิ์การใช้งาน</div>
+          <div class="share-links-sub">คัดลอกลิงก์ด้านล่างส่งให้เจ้าของร้าน พนักงาน หรือลูกค้าเปิดใช้งานแยกโหมดได้ทันที</div>
+
+          <div class="share-link-item">
+            <div class="share-link-head">
+              <span class="share-link-badge">1. 👑 ลิงก์เจ้าของร้าน (ดูรายละเอียดทั้งหมด &amp; ปฏิทินยอดขาย)</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="copyShareLink('linkOwnerInput', 'เจ้าของร้าน')">📋 คัดลอกลิงก์</button>
+            </div>
+            <div class="share-link-row">
+              <input id="linkOwnerInput" class="share-link-input" readonly value="${escapeHtml(links.owner)}" onclick="this.select()" />
+            </div>
+          </div>
+
+          <div class="share-link-item">
+            <div class="share-link-head">
+              <span class="share-link-badge">2. 🧑‍🍳 ลิงก์พนักงาน (ปรับเพิ่ม-ลดสต็อก, ดูวันที่ผลิต/ลงขาย, จัดการออเดอร์)</span>
+              <button type="button" class="btn btn-dark btn-sm" onclick="copyShareLink('linkStaffInput', 'พนักงาน')">📋 คัดลอกลิงก์</button>
+            </div>
+            <div class="share-link-row">
+              <input id="linkStaffInput" class="share-link-input" readonly value="${escapeHtml(links.staff)}" onclick="this.select()" />
+            </div>
+          </div>
+
+          <div class="share-link-item">
+            <div class="share-link-head">
+              <span class="share-link-badge">3. 🛍️ ลิงก์ลูกค้า (เลือกซื้อเค้กอย่างเดียว ซ่อนปุ่มร้านค้าทั้งหมด)</span>
+              <button type="button" class="btn btn-green btn-sm" onclick="copyShareLink('linkCustomerInput', 'ลูกค้า')">📋 คัดลอกลิงก์</button>
+            </div>
+            <div class="share-link-row">
+              <input id="linkCustomerInput" class="share-link-input" readonly value="${escapeHtml(links.customer)}" onclick="this.select()" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzw8qED5Ait4QwiHcjS3vBUEHUWk0OR4jsK9TuttiWtm1BOVauDRrUchAxlNXyXCgvK/exec';
+
+        // ==========================================
+    // ระบบลิงก์แชร์แต่ละโหมด (เจ้าของร้าน / พนักงาน / ลูกค้าเลือกซื้ออย่างเดียว)
+    // ==========================================
+    function detectInitialMode() {
+      const urlParams = new URLSearchParams(window.location.search);
+      let m = (urlParams.get('mode') || '').toLowerCase().trim();
+
+      if (!m && window.location.hash) {
+        const cleanHash = window.location.hash.replace(/^#/, '').toLowerCase().trim();
+        if (cleanHash.startsWith('mode=')) m = cleanHash.slice(5);
+        else if (['owner', 'staff', 'customer'].includes(cleanHash)) m = cleanHash;
+      }
+
+      if (!m) {
+        const meta = document.querySelector('meta[name="gas-mode"]');
+        const raw = meta ? (meta.getAttribute('content') || '').trim() : '';
+        if (raw && !raw.startsWith('<?')) m = raw.toLowerCase();
+      }
+      return ['owner', 'staff', 'customer'].includes(m) ? m : '';
+    }
+
+    function applyInitialMode(mode) {
+      if (!mode) return;
+      state.appMode = mode;
+
+      if (mode === 'customer') {
+        state.role = null;
+        document.body.classList.add('customer-only-mode');
+        updateRoleBadge();
+      } else if (mode === 'staff') {
+        document.body.classList.remove('customer-only-mode');
+        if (state.role !== 'staff' && state.role !== 'owner') {
+          openPinPromptForMode('staff');
+        } else {
+          openAdminDashboard();
+        }
+      } else if (mode === 'owner') {
+        document.body.classList.remove('customer-only-mode');
+        if (state.role !== 'owner') {
+          openPinPromptForMode('owner');
+        } else {
+          openAdminDashboard();
+        }
+      }
+    }
+
+    function openPinPromptForMode(targetRole) {
+      state.pendingRole = targetRole || null;
+      const titleEl = document.querySelector('#pinModal .modal-header h2');
+      if (titleEl) {
+        titleEl.textContent = targetRole === 'owner'
+          ? '👑 เข้าสู่โหมดเจ้าของร้าน'
+          : (targetRole === 'staff' ? '🧑‍🍳 เข้าสู่โหมดพนักงาน' : '🔐 เข้าสู่โหมดร้านค้า');
+      }
+      document.getElementById('pinInput').value = '';
+      openModal('pinModal');
+      setTimeout(() => document.getElementById('pinInput').focus(), 120);
+    }
+
+    function getBaseShareUrl() {
+      const customBase = (state.settings.shareBaseUrl || '').trim();
+      if (customBase) return customBase.split('?')[0].split('#')[0];
+      if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('googleusercontent.com')) {
+        return window.location.origin + window.location.pathname;
+      }
+      if (state.settings.gasUrl) {
+        return state.settings.gasUrl.split('?')[0];
+      }
+      return window.location.href.split('?')[0].split('#')[0];
+    }
+
+    function buildModeLinks() {
+      const base = getBaseShareUrl();
+      const sep = base.includes('?') ? '&' : '?';
+      return {
+        owner: base + sep + 'mode=owner',
+        staff: base + sep + 'mode=staff',
+        customer: base + sep + 'mode=customer'
+      };
+    }
+
+    function copyShareLink(inputId, label) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.select();
+      el.setSelectionRange(0, 99999);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).catch(() => document.execCommand('copy'));
+      } else {
+        document.execCommand('copy');
+      }
+      showToast(`คัดลอกลิงก์ "${label}" เรียบร้อยแล้ว 📋`);
+    }
+
+    function renderShareLinksCard() {
+      const links = buildModeLinks();
+      return `
+        <div class="share-links-panel">
+          <div class="share-links-title">🔗 ลิงก์สำหรับแชร์แยกตามสิทธิ์การใช้งาน</div>
+          <div class="share-links-sub">คัดลอกลิงก์ด้านล่างส่งให้เจ้าของร้าน พนักงาน หรือลูกค้าเปิดใช้งานแยกโหมดได้ทันที</div>
+
+          <div class="share-link-item">
+            <div class="share-link-head">
+              <span class="share-link-badge">1. 👑 ลิงก์เจ้าของร้าน (ดูรายละเอียดทั้งหมด &amp; ปฏิทินยอดขาย)</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="copyShareLink('linkOwnerInput', 'เจ้าของร้าน')">📋 คัดลอกลิงก์</button>
+            </div>
+            <div class="share-link-row">
+              <input id="linkOwnerInput" class="share-link-input" readonly value="${escapeHtml(links.owner)}" onclick="this.select()" />
+            </div>
+          </div>
+
+          <div class="share-link-item">
+            <div class="share-link-head">
+              <span class="share-link-badge">2. 🧑‍🍳 ลิงก์พนักงาน (ปรับเพิ่ม-ลดสต็อก, ดูวันที่ผลิต/ลงขาย, จัดการออเดอร์)</span>
+              <button type="button" class="btn btn-dark btn-sm" onclick="copyShareLink('linkStaffInput', 'พนักงาน')">📋 คัดลอกลิงก์</button>
+            </div>
+            <div class="share-link-row">
+              <input id="linkStaffInput" class="share-link-input" readonly value="${escapeHtml(links.staff)}" onclick="this.select()" />
+            </div>
+          </div>
+
+          <div class="share-link-item">
+            <div class="share-link-head">
+              <span class="share-link-badge">3. 🛍️ ลิงก์ลูกค้า (เลือกซื้อเค้กอย่างเดียว ซ่อนปุ่มร้านค้าทั้งหมด)</span>
+              <button type="button" class="btn btn-green btn-sm" onclick="copyShareLink('linkCustomerInput', 'ลูกค้า')">📋 คัดลอกลิงก์</button>
+            </div>
+            <div class="share-link-row">
+              <input id="linkCustomerInput" class="share-link-input" readonly value="${escapeHtml(links.customer)}" onclick="this.select()" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadInitialData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state.cakes = parsed.cakes && parsed.cakes.length ? parsed.cakes : DEFAULT_CAKES;
+          state.orders = parsed.orders || [];
+          state.settings = Object.assign({}, state.settings, parsed.settings || {});
+        } catch (e) {
+          state.cakes = DEFAULT_CAKES;
+        }
+      } else {
+        state.cakes = DEFAULT_CAKES;
+      }
+
+      if (!state.settings.gasUrl) state.settings.gasUrl = DEFAULT_GAS_URL;
+      renderAll();
+
+      if (hasBackend()) {
+        try {
+          const res = await callBackend('init');
+          if (res && res.ok) {
+            if (res.cakes && res.cakes.length) state.cakes = res.cakes;
+            if (res.orders) state.orders = res.orders;
+            if (res.settings) state.settings = Object.assign({}, state.settings, res.settings);
+            if (!state.settings.gasUrl) state.settings.gasUrl = DEFAULT_GAS_URL;
+            saveLocal();
+            renderAll();
+          }
+
+          // ดึงรูปจริงจาก Google Drive อัตโนมัติสำหรับเมนูที่ผูกลิงก์โฟลเดอร์ไว้แต่ยังเป็นภาพ SVG ตัวอย่าง
+          let hydrated = false;
+          for (const cake of state.cakes) {
+            const firstImg = (cake.images && cake.images[0]) || '';
+            if (cake.driveFolderUrl && (!firstImg || firstImg.startsWith('data:image/svg+xml'))) {
+              try {
+                const dRes = await callBackend('driveImages', { folder: cake.driveFolderUrl });
+                if (dRes && dRes.ok && dRes.images && dRes.images.length) {
+                  cake.images = dRes.images;
+                  hydrated = true;
+                }
+              } catch (e) {}
+            }
+          }
+          if (hydrated) {
+            saveLocal();
+            renderAll();
+          }
+        } catch (err) {
+          console.warn('GAS init failed:', err);
+        }
+      }
+    }
+
+    // ==========================================
+    // แอนิเมชันซูมกล้องเข้าตู้เค้ก & ป้ายเมนู
+    // ==========================================
+    function setCamera(mode) {
+      state.cameraMode = mode;
+      const cam = document.getElementById('sceneCamera');
+      cam.classList.remove('zoom-cabinet', 'zoom-menu');
+      if (mode === 'cabinet') cam.classList.add('zoom-cabinet');
+      else if (mode === 'menu') cam.classList.add('zoom-menu');
+    }
+
+    function resetCamera() {
+      setCamera('overview');
+    }
+
+    function openCabinetZoom() {
+      setCamera('cabinet');
+      renderCabinetCloseup();
+      setTimeout(() => {
+        document.getElementById('cabinetZoomOverlay').classList.add('open');
+      }, 280);
+    }
+
+    function closeCabinetZoom() {
+      document.getElementById('cabinetZoomOverlay').classList.remove('open');
+      resetCamera();
+    }
+
+    function handleDockShop() {
+      const isZoomOpen = document.getElementById('cabinetZoomOverlay').classList.contains('open');
+      if (isZoomOpen) {
+        closeCabinetZoom();
+      } else {
+        closeModal('menuModal', false);
+        closeModal('cartModal', false);
+        closeModal('adminModal', false);
+        closeModal('cakeModal', false);
+        resetCamera();
+      }
+    }
+
+    function handleMenuBoardClick(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('cabinetZoomOverlay').classList.remove('open');
+      setCamera('menu');
+      setTimeout(() => {
+        renderFullMenu();
+        openModal('menuModal');
+      }, 340);
+    }
+
+    // ==========================================
+    // เรนเดอร์หน้าร้าน (ตู้เค้กภาพรวม 4 ชั้น + ป้าย MENU + ตู้ส่องใกล้)
+    // ==========================================
+    function renderAll() {
+      document.getElementById('shopTitleDisplay').textContent = state.settings.shopName || '037Cafe & Studio';
+      renderStorefrontShelves();
+      renderMiniMenu();
+      updateCartBadge();
+      updateRoleBadge();
+      if (document.getElementById('cabinetZoomOverlay').classList.contains('open')) {
+        renderCabinetCloseup();
+      }
+    }
+
+    function renderStorefrontShelves() {
+      for (let s = 1; s <= 4; s++) {
+        const el = document.getElementById('shelf-' + s);
+        const shelfCakes = state.cakes.filter(c => Math.min(4, Math.max(1, Number(c.shelf) || 1)) === s);
+        el.innerHTML = '';
+
+        if (!shelfCakes.length) {
+          el.innerHTML = `<div class="shelf-empty">ชั้น ${s} ว่าง</div>`;
+          continue;
+        }
+
+        shelfCakes.forEach(cake => {
+          const img = (cake.images && cake.images[0]) ? cake.images[0] : makeCakeSvg('#fff5ea', '#d49a6a', '#fff', '#e63946', '🍰');
+          const stockClass = cake.stock <= 0 ? 'out' : (cake.stock <= 2 ? 'low' : '');
+          const stockText = cake.stock <= 0 ? 'หมด' : cake.stock;
+
+          const item = document.createElement('div');
+          item.className = 'cake-mini' + (cake.stock <= 0 ? ' sold-out' : '');
+          item.innerHTML = `
+            <div class="cake-mini-img-wrap">
+              <span class="mini-stock ${stockClass}">${stockText}</span>
+              <img class="cake-mini-img" src="${img}" alt="${escapeHtml(cake.name)}" loading="lazy" />
+            </div>
+            <div class="cake-mini-plate"></div>
+            <div class="cake-mini-label">${escapeHtml(cake.name)}</div>
+          `;
+          el.appendChild(item);
+        });
+      }
+    }
+
+    function renderCabinetCloseup() {
+      const box = document.getElementById('closeupGlassBody');
+      let html = '';
+      for (let s = 1; s <= 4; s++) {
+        const shelfCakes = state.cakes.filter(c => Math.min(4, Math.max(1, Number(c.shelf) || 1)) === s);
+        html += `<div class="closeup-shelf-block">
+          <div class="closeup-shelf-title"><span>ชั้นวางที่ ${s}</span><span>${shelfCakes.length} เมนู</span></div>
+          <div class="closeup-shelf-grid">`;
+
+        if (!shelfCakes.length) {
+          html += `<div style="grid-column:1/-1; text-align:center; font-size:12px; color:#4b6769; padding:16px 0;">ยังไม่มีเค้กในชั้นนี้</div>`;
+        } else {
+          html += shelfCakes.map(cake => {
+            const img = (cake.images && cake.images[0]) ? cake.images[0] : makeCakeSvg('#fff5ea', '#d49a6a', '#fff', '#e63946', '🍰');
+            const stockClass = cake.stock <= 0 ? 'out' : (cake.stock <= 2 ? 'low' : '');
+            const stockText = cake.stock <= 0 ? 'หมด' : `เหลือ ${cake.stock}`;
+            return `
+              <div class="closeup-cake-card ${cake.stock <= 0 ? 'sold-out' : ''}" onclick="openCakeDetail('${cake.id}')">
+                <span class="closeup-stock ${stockClass}">${stockText}</span>
+                <img src="${img}" alt="${escapeHtml(cake.name)}" loading="lazy" />
+                <div class="closeup-cake-name">${escapeHtml(cake.name)}</div>
+                <div class="closeup-cake-price">${cake.price} บาท</div>
+                <div class="closeup-tap-tip">แตะดูรูปจริง / สั่งซื้อ</div>
+              </div>
+            `;
+          }).join('');
+        }
+        html += `</div></div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    function renderMiniMenu() {
+      const box = document.getElementById('miniMenuList');
+      const available = state.cakes.slice(0, 6);
+      if (!available.length) {
+        box.innerHTML = '<div style="font-size:10px; text-align:center; opacity:.7;">ยังไม่มีเมนู</div>';
+        return;
+      }
+      box.innerHTML = available.map(c => `
+        <div class="menu-mini-row">
+          <span>${escapeHtml(c.name)}</span>
+          <b>${c.price}฿</b>
+        </div>
+      `).join('');
+    }
+
+    function renderFullMenu() {
+      const grid = document.getElementById('fullMenuGrid');
+      grid.innerHTML = state.cakes.map(c => {
+        const img = (c.images && c.images[0]) || makeCakeSvg('#fff5ea', '#d49a6a', '#fff', '#e63946', '🍰');
+        const soldOut = c.stock <= 0;
+        return `
+          <div class="menu-item-card">
+            <img src="${img}" alt="${escapeHtml(c.name)}" loading="lazy" />
+            <div class="menu-item-body">
+              <div style="display:flex; justify-content:space-between; gap:6px; align-items:start;">
+                <b style="font-size:14px; line-height:1.3;">${escapeHtml(c.name)}</b>
+                <span style="color:var(--accent); font-weight:700; white-space:nowrap;">${c.price}฿</span>
+              </div>
+              <div style="font-size:12px; color:#6b4b36;">คงเหลือ: <b>${c.stock}</b> ชิ้น</div>
+              <div style="display:flex; gap:6px; margin-top:auto; padding-top:6px;">
+                <button class="btn btn-outline btn-sm" style="flex:1" onclick="openCakeDetail('${c.id}')">รูป/การ์ด</button>
+                <button class="btn btn-primary btn-sm" style="flex:1" ${soldOut ? 'disabled' : ''} onclick="addToCart('${c.id}')">
+                  ${soldOut ? 'หมด' : '+ สั่ง'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // รายละเอียดเค้ก + แกลเลอรี + สร้างการ์ดเค้ก PNG
+    // ==========================================
+    function openCakeDetail(cakeId) {
+      const cake = state.cakes.find(c => c.id === cakeId);
+      if (!cake) return;
+      hideToast();
+
+      const imgs = (cake.images && cake.images.length) ? cake.images : [makeCakeSvg('#fff5ea', '#d49a6a', '#fff', '#e63946', '🍰')];
+      const existingInCart = state.cart.find(i => i.id === cake.id);
+      const inCartQty = existingInCart ? existingInCart.qty : 0;
+      const maxAddable = Math.max(0, cake.stock - inCartQty);
+
+      window._detailCakeId = cake.id;
+      window._detailQty = maxAddable > 0 ? 1 : 0;
+      window._detailMaxQty = maxAddable;
+      window._detailUnitPrice = Number(cake.price || 0);
+      window._currentGalleryImages = imgs;
+
+      document.getElementById('detailTitle').textContent = '🍰 ' + cake.name;
+
+      const thumbsHtml = imgs.length > 1
+        ? `<div class="gallery-thumbs">
+             ${imgs.map((src, idx) => `<img src="${src}" class="${idx === 0 ? 'active' : ''}" onclick="switchGalleryImg(this, '${idx}')" />`).join('')}
+           </div>`
+        : '';
+
+      const ownerDateInfo = (state.role === 'owner' || state.role === 'staff')
+        ? `<div class="detail-owner-inline">📅 ทำเค้ก: ${cake.bakedDate || '-'} &nbsp;|&nbsp; ลงขาย: ${cake.sellDate || '-'}</div>`
+        : '';
+
+      const subLabel = inCartQty > 0
+        ? `ในตะกร้าแล้ว ${inCartQty} ชิ้น · เพิ่มได้อีก ${maxAddable} ชิ้น`
+        : `เลือกได้สูงสุด ${cake.stock} ชิ้น`;
+
+      const qtyPickerHtml = cake.stock > 0
+        ? `<div class="qty-picker-bar">
+             <div class="qty-picker-label">
+               <b>จำนวนที่ต้องการสั่ง</b>
+               <span>${subLabel}</span>
+             </div>
+             <div class="qty-stepper">
+               <button type="button" class="qty-step-btn" id="detailQtyMinus" onclick="changeDetailQty(-1)" ${maxAddable <= 1 ? 'disabled' : ''}>−</button>
+               <span class="qty-step-val" id="detailQtyVal">${maxAddable > 0 ? 1 : 0}</span>
+               <button type="button" class="qty-step-btn" id="detailQtyPlus" onclick="changeDetailQty(1)" ${maxAddable <= 1 ? 'disabled' : ''}>+</button>
+             </div>
+           </div>`
+        : '';
+
+      const addBtnText = cake.stock <= 0
+        ? 'สินค้าหมดชั่วคราว'
+        : (maxAddable <= 0
+            ? '🛒 เปิดตะกร้า (ใส่ครบตามสต็อกแล้ว)'
+            : `🛒 หยิบใส่ตะกร้า (1 ชิ้น · ${cake.price} บาท)`);
+
+      const addBtnAction = cake.stock <= 0
+        ? ''
+        : (maxAddable <= 0
+            ? `closeModal('cakeModal', false); openCartModal();`
+            : `confirmAddFromDetail('${cake.id}')`);
+
+      document.getElementById('detailBody').innerHTML = `
+        <div class="detail-grid ${imgs.length > 1 ? 'has-multi-imgs' : ''}">
+          <div>
+            <img id="mainGalleryImg" class="gallery-main" src="${imgs[0]}" alt="${escapeHtml(cake.name)}" />
+            ${thumbsHtml}
+          </div>
+          <div class="detail-info-col">
+            <div class="detail-price-row">
+              <div class="detail-price">${cake.price} บาท</div>
+              <div class="detail-pills">
+                <span class="pill-info">ชั้นวางที่ ${cake.shelf}</span>
+                <span class="pill-info">คงเหลือ ${cake.stock} ชิ้น</span>
+              </div>
+            </div>
+            <p class="detail-desc">${escapeHtml(cake.desc || 'เค้กโฮมเมดอบสดใหม่จาก 037Cafe & Studio')}</p>
+            ${ownerDateInfo}
+            ${qtyPickerHtml}
+            <div class="detail-actions">
+              <button id="detailAddBtn" class="btn btn-primary" ${cake.stock <= 0 ? 'disabled' : ''} onclick="${addBtnAction}">
+                ${addBtnText}
+              </button>
+              <button class="btn btn-dark" onclick="generateCakeCard('${cake.id}')">
+                🖼️ บันทึกรูปการ์ดเค้ก (ส่งแชทสั่งซื้อ)
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      openModal('cakeModal');
+    }
+
+    function changeDetailQty(delta) {
+      const maxQ = Number(window._detailMaxQty || 0);
+      if (maxQ <= 0) return;
+      const next = Math.min(maxQ, Math.max(1, Number(window._detailQty || 1) + delta));
+      window._detailQty = next;
+
+      const valEl = document.getElementById('detailQtyVal');
+      const minusBtn = document.getElementById('detailQtyMinus');
+      const plusBtn = document.getElementById('detailQtyPlus');
+      const addBtn = document.getElementById('detailAddBtn');
+
+      if (valEl) valEl.textContent = next;
+      if (minusBtn) minusBtn.disabled = next <= 1;
+      if (plusBtn) plusBtn.disabled = next >= maxQ;
+      if (addBtn) {
+        const total = next * Number(window._detailUnitPrice || 0);
+        addBtn.textContent = `🛒 หยิบใส่ตะกร้า (${next} ชิ้น · ${total} บาท)`;
+      }
+    }
+
+    function confirmAddFromDetail(cakeId) {
+      const qty = Math.max(1, Number(window._detailQty || 1));
+      addToCart(cakeId, qty);
+      closeModal('cakeModal', false);
+    }
+
+    function switchGalleryImg(thumbEl, idx) {
+      document.getElementById('mainGalleryImg').src = window._currentGalleryImages[Number(idx)];
+      thumbEl.parentElement.querySelectorAll('img').forEach(i => i.classList.remove('active'));
+      thumbEl.classList.add('active');
+    }
+
+    async function resolveCanvasSafeImage(url) {
+      if (!url) return makeCakeSvg('#fff5ea', '#d49a6a', '#fff', '#e63946', '🍰');
+      if (url.startsWith('data:')) return url;
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (match && hasBackend()) {
+        try {
+          const res = await callBackend('imageBase64', { fileId: match[1] });
+          if (res && res.ok && res.dataUrl) return res.dataUrl;
+        } catch (e) {}
+      }
+      return url;
+    }
+
+    async function generateCakeCard(cakeId) {
+      const cake = state.cakes.find(c => c.id === cakeId);
+      if (!cake) return;
+      showToast('กำลังสร้างการ์ดเค้ก...');
+
+      const rawImg = (cake.images && cake.images[0]) || makeCakeSvg('#fff5ea', '#d49a6a', '#fff', '#e63946', '🍰');
+      const safeImgSrc = await resolveCanvasSafeImage(rawImg);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#fff9f0';
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      for (let x = 0; x < 1080; x += 90) {
+        ctx.fillStyle = (x / 90) % 2 === 0 ? '#c95b1e' : '#f7ead8';
+        ctx.fillRect(x, 0, 90, 96);
+      }
+
+      ctx.fillStyle = '#1c3135';
+      roundRect(ctx, 220, 48, 640, 110, 28, true);
+      ctx.strokeStyle = '#f7ead8';
+      ctx.lineWidth = 6;
+      roundRect(ctx, 220, 48, 640, 110, 28, false);
+      ctx.fillStyle = '#ffd79e';
+      ctx.font = 'bold 26px Kanit, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('WARM BAKERY CARD', 540, 90);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 44px Kanit, sans-serif';
+      ctx.fillText(state.settings.shopName || '037Cafe & Studio', 540, 140);
+
+      const drawFooter = () => {
+        ctx.strokeStyle = '#a76438';
+        ctx.lineWidth = 10;
+        roundRect(ctx, 90, 200, 900, 680, 36, false);
+
+        ctx.fillStyle = '#362013';
+        ctx.font = 'bold 54px Kanit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(cake.name, 540, 970, 920);
+
+        ctx.fillStyle = '#d96426';
+        roundRect(ctx, 330, 1015, 420, 92, 46, true);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 48px Kanit, sans-serif';
+        ctx.fillText(`ราคา ${cake.price} บาท`, 540, 1077);
+
+        ctx.fillStyle = '#6b4b36';
+        ctx.font = '32px Kanit, sans-serif';
+        ctx.fillText('ส่งรูปการ์ดนี้เข้าแชทร้านเพื่อสั่งซื้อได้เลย', 540, 1185);
+        ctx.fillStyle = '#2e7d57';
+        ctx.font = 'bold 34px Kanit, sans-serif';
+        ctx.fillText(`LINE: ${state.settings.lineOaId || '@037cafe'}  •  ค่าส่งทั่ว มมส ${state.settings.deliveryFee || 10} บาท`, 540, 1245);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        document.getElementById('cardPreviewImg').src = dataUrl;
+        const link = document.getElementById('cardDownloadLink');
+        link.href = dataUrl;
+        link.download = `037cafe-${cake.name}.png`;
+        openModal('cardModal');
+      };
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.save();
+        roundRect(ctx, 90, 200, 900, 680, 36, false);
+        ctx.clip();
+        const scale = Math.max(900 / img.width, 680 / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, 90 + (900 - w) / 2, 200 + (680 - h) / 2, w, h);
+        ctx.restore();
+        drawFooter();
+      };
+      img.onerror = () => drawFooter();
+      img.src = safeImgSrc;
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill(); else ctx.stroke();
+    }
+
+    // ==========================================
+    // ตะกร้า & สั่งซื้อ
+    // ==========================================
+    function addToCart(cakeId, qty = 1) {
+      const cake = state.cakes.find(c => c.id === cakeId);
+      if (!cake || cake.stock <= 0) return;
+      const addQty = Math.max(1, Number(qty || 1));
+      const existing = state.cart.find(i => i.id === cakeId);
+      if (existing) {
+        const canAdd = cake.stock - existing.qty;
+        if (canAdd <= 0) {
+          showToast('จำนวนในตะกร้าครบตามสต็อกที่มีแล้วครับ');
+          return;
+        }
+        const actualAdd = Math.min(addQty, canAdd);
+        existing.qty += actualAdd;
+        updateCartBadge();
+        showToast(`เพิ่ม "${cake.name}" +${actualAdd} ชิ้นแล้ว 🍰`);
+      } else {
+        const actualAdd = Math.min(addQty, cake.stock);
+        state.cart.push({ id: cake.id, name: cake.name, price: cake.price, qty: actualAdd });
+        updateCartBadge();
+        showToast(`เพิ่ม "${cake.name}" (${actualAdd} ชิ้น) ลงตะกร้าแล้ว 🍰`);
+      }
+    }
+
+    function updateCartBadge() {
+      const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cartCount').textContent = totalQty;
+      const mob = document.getElementById('mobileCartCount');
+      mob.textContent = totalQty;
+      mob.style.display = totalQty > 0 ? 'inline-block' : 'none';
+    }
+
+    function openCartModal() {
+      state.committedOrder = null;
+      renderCartBody();
+      openModal('cartModal');
+    }
+
+    function getMessengerUrl() {
+      let raw = String((state.settings && state.settings.messengerUrl) || 'm.me/181912898332913').trim();
+      if (!raw) raw = 'm.me/181912898332913';
+      if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw.replace(/^\/+/, '');
+      return raw;
+    }
+
+    function getLineOrderLinks(summaryText) {
+      const oaId = String((state.settings && state.settings.lineOaId) || '@037cafe').trim().replace(/^@?/, '@');
+      return {
+        oaId,
+        addFriendUrl: 'https://line.me/R/ti/p/' + encodeURIComponent(oaId),
+        oaMessageUrl: 'https://line.me/R/oaMessage/' + encodeURIComponent(oaId) + '/?' + encodeURIComponent(summaryText || '')
+      };
+    }
+
+    function copyTextReliable(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function renderCartBody() {
+      const body = document.getElementById('cartBody');
+      if (!state.cart.length) {
+        body.innerHTML = '<div style="text-align:center; padding:30px 10px; color:#6b4b36;">ยังไม่มีเค้กในตะกร้า แตะเลือกเค้กจากตู้โชว์ได้เลยครับ 🍰</div>';
+        return;
+      }
+
+      const fee = Number(state.settings.deliveryFee ?? 10);
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const draft = state.draftOrderForm || {};
+      const activeType = draft.deliveryType || 'delivery';
+      const activeFee = activeType === 'pickup' ? 0 : fee;
+
+      body.innerHTML = `
+        <div>
+          ${state.cart.map(it => `
+            <div class="list-row">
+              <div>
+                <b>${escapeHtml(it.name)}</b>
+                <div style="font-size:12px; color:#6b4b36;">${it.price} บาท / ชิ้น</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button class="btn btn-outline btn-sm" onclick="changeCartQty('${it.id}', -1)">-</button>
+                <b>${it.qty}</b>
+                <button class="btn btn-outline btn-sm" onclick="changeCartQty('${it.id}', 1)">+</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <hr style="border:none; border-top:1px dashed #d5bca3; margin:14px 0;">
+
+        <div class="form-grid">
+          <div>
+            <label>ชื่อเล่นลูกค้า *</label>
+            <input id="ordName" value="${escapeHtml(draft.customerName || '')}" placeholder="เช่น มิว, เฟิร์ส" />
+          </div>
+          <div>
+            <label>เบอร์ติดต่อ *</label>
+            <input id="ordPhone" type="tel" value="${escapeHtml(draft.phone || '')}" placeholder="08x-xxx-xxxx" />
+          </div>
+          <div>
+            <label>วิธีรับเค้ก</label>
+            <select id="ordDeliveryType" onchange="recalcOrderTotal(${subtotal}, ${fee})">
+              <option value="delivery" ${activeType === 'delivery' ? 'selected' : ''}>🛵 จัดส่งทั่ว มมส (+${fee} บาท)</option>
+              <option value="pickup" ${activeType === 'pickup' ? 'selected' : ''}>🏪 รับเองที่ร้าน (ฟรี 0 บาท)</option>
+            </select>
+          </div>
+          <div>
+            <label>สถานที่จัดส่ง / ชื่อหอพัก *</label>
+            <input id="ordLocation" value="${escapeHtml(draft.location || '')}" placeholder="เช่น หอพัก..., คณะ..., มมส" />
+          </div>
+          <div class="form-full">
+            <label>หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+            <input id="ordNote" value="${escapeHtml(draft.note || '')}" placeholder="เช่น ขอช้อนพลาสติก, ฝากไว้หน้าหอ" />
+          </div>
+        </div>
+
+        <div style="background:#fff4e6; border-radius:12px; padding:12px 14px; margin-top:14px;">
+          <div style="display:flex; justify-content:space-between;"><span>ค่าเค้ก</span><b>${subtotal} บาท</b></div>
+          <div style="display:flex; justify-content:space-between; margin-top:4px;"><span>ค่าจัดส่ง</span><b id="ordFeeText">${activeFee} บาท</b></div>
+          <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:18px; color:var(--accent);">
+            <b>ยอดรวมสุทธิ</b><b id="ordTotalText">${subtotal + activeFee} บาท</b>
+          </div>
+        </div>
+
+        <button class="btn btn-green" style="width:100%; margin-top:14px; padding:12px; font-size:15px;" onclick="submitCustomerOrder()">
+          📤 ส่งคำสั่งซื้อ
+        </button>
+      `;
+    }
+
+    function submitCustomerOrder() {
+      const customerName = document.getElementById('ordName').value.trim();
+      const phone = document.getElementById('ordPhone').value.trim();
+      const deliveryType = document.getElementById('ordDeliveryType').value;
+      const location = document.getElementById('ordLocation').value.trim();
+      const note = document.getElementById('ordNote').value.trim();
+
+      if (!customerName || !phone || (deliveryType === 'delivery' && !location)) {
+        showToast('กรุณากรอกชื่อเล่น เบอร์โทร และสถานที่จัดส่งให้ครบครับ');
+        return;
+      }
+
+      const fee = deliveryType === 'pickup' ? 0 : Number(state.settings.deliveryFee ?? 10);
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = subtotal + fee;
+
+      state.draftOrderForm = { customerName, phone, deliveryType, location, note };
+      state.pendingOrderDraft = {
+        orderId: 'ORD-' + Date.now().toString().slice(-6),
+        createdAt: formatThaiDateTime(new Date()),
+        orderDateISO: new Date().toISOString().slice(0, 10),
+        customerName,
+        phone,
+        deliveryType,
+        location: deliveryType === 'pickup' ? 'รับเองที่ร้าน' : location,
+        note,
+        items: JSON.parse(JSON.stringify(state.cart)),
+        subtotal,
+        deliveryFee: fee,
+        total,
+        status: 'รอดำเนินการ'
+      };
+      state.committedOrder = null;
+      renderOrderChannelPicker(null, '');
+    }
+
+    function commitOrderOnce(channelKey, shouldNotifyLine) {
+      const channelNames = {
+        copy: 'คัดลอกข้อความส่งแชทเอง',
+        line: 'แจ้งเตือน LINE ร้านโดยตรง',
+        messenger: 'Messenger เพจร้าน'
+      };
+
+      if (!state.committedOrder) {
+        const order = Object.assign({}, state.pendingOrderDraft, {
+          orderChannel: channelKey,
+          orderChannelLabel: channelNames[channelKey] || channelKey,
+          sendLineNotify: Boolean(shouldNotifyLine)
+        });
+
+        // ตัดสต็อกและบันทึกออเดอร์ครั้งเดียว
+        (order.items || []).forEach(item => {
+          const cake = state.cakes.find(c => c.id === item.id);
+          if (cake) cake.stock = Math.max(0, cake.stock - item.qty);
+        });
+
+        state.orders.unshift(order);
+        state.cart = [];
+        state.committedOrder = order;
+        state.committedOrder._lineSent = Boolean(shouldNotifyLine);
+        saveLocal();
+        renderAll();
+        callBackend('createOrder', { order }).catch(() => {});
+      } else if (shouldNotifyLine && !state.committedOrder._lineSent) {
+        state.committedOrder._lineSent = true;
+        state.committedOrder.orderChannelLabel = channelNames.line;
+        callBackend('notifyLineOrder', { order: state.committedOrder }).catch(() => {});
+      }
+      return state.committedOrder;
+    }
+
+    function renderOrderChannelPicker(activeChannel, statusMessage) {
+      const order = state.committedOrder || state.pendingOrderDraft;
+      if (!order) return;
+
+      const summaryText = buildLineOrderText(order);
+      const messengerSafeText = toMessengerSafeText(summaryText);
+      const lineLinks = getLineOrderLinks(summaryText);
+      const messengerBase = getMessengerUrl();
+      const messengerWithText = messengerBase + (messengerBase.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(messengerSafeText);
+      const isCommitted = Boolean(state.committedOrder);
+
+      document.getElementById('cartBody').innerHTML = `
+        <div class="channel-step-head">
+          <div class="channel-step-title">เลือกช่องทางส่งคำสั่งซื้อ</div>
+          ${isCommitted
+            ? `<span class="pill-info" style="background:#dcfce7; color:#166534; font-weight:600;">บันทึกแล้ว · ${order.orderId}</span>`
+            : `<button type="button" class="btn btn-outline btn-sm" onclick="renderCartBody()">⬅ แก้ไขข้อมูล</button>`
+          }
+        </div>
+
+        <div id="channelStatusBanner" class="channel-status-banner ${statusMessage ? 'show' : ''}">
+          ${statusMessage || ''}
+        </div>
+
+        <div class="order-summary-preview" id="orderSummaryPreviewBox">${escapeHtml(summaryText)}</div>
+
+        <div class="channel-list">
+          <!-- รูปแบบที่ 1: สั่งซื้อทาง Messenger เพจร้าน -->
+          <div class="channel-card ${activeChannel === 'messenger' ? 'active' : ''}">
+            <div class="channel-card-top">
+              <div class="channel-icon messenger">💙</div>
+              <div class="channel-info">
+                <div class="channel-title">1. ส่งคำสั่งซื้อทาง Messenger เพจร้าน</div>
+                <div class="channel-desc">คัดลอกข้อความออเดอร์ให้อัตโนมัติ แล้วเปิดแชท Messenger เพจร้านเพื่อกดส่งได้ทันที</div>
+              </div>
+            </div>
+            <div class="channel-sub-actions">
+              <a class="btn btn-messenger" target="_blank" rel="noopener" href="${messengerWithText}" onclick="selectOrderChannel('messenger', true)">
+                💬 เปิดแชท Messenger เพจร้าน
+              </a>
+            </div>
+          </div>
+
+          <!-- รูปแบบที่ 2: ส่งแจ้งเตือนเข้า LINE ร้านโดยตรง + แอดไลน์ส่งข้อความ -->
+          <div class="channel-card ${activeChannel === 'line' ? 'active' : ''}">
+            <div class="channel-card-top">
+              <div class="channel-icon line">💚</div>
+              <div class="channel-info">
+                <div class="channel-title">2. ส่งแจ้งเตือนเข้า LINE ร้านโดยตรง</div>
+                <div class="channel-desc">ส่งแจ้งเตือนออเดอร์เข้า LINE ร้านทันที พร้อมแอดไลน์ร้าน (${escapeHtml(lineLinks.oaId)}) เพื่อส่งข้อความออเดอร์</div>
+              </div>
+            </div>
+            <div class="channel-sub-actions">
+              <button type="button" class="btn btn-line" onclick="selectOrderChannel('line')">
+                🔔 แจ้งเตือน LINE ร้าน &amp; ส่งข้อความ
+              </button>
+              <a class="btn btn-outline" target="_blank" rel="noopener" href="${lineLinks.addFriendUrl}" onclick="commitOrderOnce('line', true)">
+                ➕ แอดไลน์ร้าน (${escapeHtml(lineLinks.oaId)})
+              </a>
+            </div>
+          </div>
+
+          <!-- รูปแบบที่ 3: คัดลอกข้อความ -->
+          <div class="channel-card ${activeChannel === 'copy' ? 'active' : ''}">
+            <div class="channel-card-top">
+              <div class="channel-icon copy">📋</div>
+              <div class="channel-info">
+                <div class="channel-title">3. คัดลอกข้อความ (ส่งในแชททางร้านเอง)</div>
+                <div class="channel-desc">คัดลอกสรุปรายการออเดอร์ แล้วนำไปวางส่งในแชทร้านช่องทางที่คุณสะดวก (LINE / เพจ / IG)</div>
+              </div>
+            </div>
+            <div class="channel-sub-actions">
+              <button type="button" class="btn btn-outline" onclick="selectOrderChannel('copy')">
+                📋 ${activeChannel === 'copy' ? 'คัดลอกข้อความอีกครั้ง' : 'ยืนยันและคัดลอกข้อความ'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const previewBox = document.getElementById('orderSummaryPreviewBox');
+      if (previewBox) previewBox.scrollTop = 0;
+    }
+
+    function selectOrderChannel(channel, fromDirectLink) {
+      if (channel === 'messenger') {
+        const order = commitOrderOnce('messenger', false);
+        const text = buildLineOrderText(order);
+        const safeText = toMessengerSafeText(text);
+        copyTextReliable(text);
+        renderOrderChannelPicker('messenger', '✅ บันทึกออเดอร์และเตรียมข้อความให้แล้ว! กดส่งในแชท Messenger ได้เลยครับ');
+        showToast('กำลังเปิดแชท Messenger เพจร้าน 💙');
+        if (!fromDirectLink) {
+          const base = getMessengerUrl();
+          window.open(base + (base.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(safeText), '_blank', 'noopener');
+        }
+      } else if (channel === 'line') {
+        const order = commitOrderOnce('line', true);
+        const text = buildLineOrderText(order);
+        const lineLinks = getLineOrderLinks(text);
+        copyTextReliable(text);
+        renderOrderChannelPicker('line', '✅ ส่งแจ้งเตือนเข้า LINE ร้านเรียบร้อยแล้ว! หากแชท LINE ไม่เปิดอัตโนมัติ แตะปุ่มแอดไลน์หรือปุ่มแจ้งเตือนอีกครั้งเพื่อส่งข้อความได้เลย');
+        showToast('ส่งแจ้งเตือนเข้า LINE ร้านแล้ว 💚');
+        window.open(lineLinks.oaMessageUrl, '_blank', 'noopener');
+      } else if (channel === 'copy') {
+        const order = commitOrderOnce('copy', false);
+        copyTextReliable(buildLineOrderText(order));
+        renderOrderChannelPicker('copy', '✅ บันทึกออเดอร์และคัดลอกข้อความเรียบร้อยแล้ว! สามารถนำไปวางส่งในแชทร้านได้เลยครับ');
+        showToast('คัดลอกข้อความออเดอร์แล้ว 📋');
+      }
+    }
+
+    
+
+    function changeCartQty(id, delta) {
+      const item = state.cart.find(i => i.id === id);
+      const cake = state.cakes.find(c => c.id === id);
+      if (!item || !cake) return;
+      item.qty += delta;
+      if (item.qty <= 0) state.cart = state.cart.filter(i => i.id !== id);
+      else if (item.qty > cake.stock) item.qty = cake.stock;
+      updateCartBadge();
+      renderCartBody();
+    }
+
+    
+
+    function recalcOrderTotal(subtotal, fee) {
+      const type = document.getElementById('ordDeliveryType').value;
+      const activeFee = type === 'pickup' ? 0 : fee;
+      document.getElementById('ordFeeText').textContent = activeFee + ' บาท';
+      document.getElementById('ordTotalText').textContent = (subtotal + activeFee) + ' บาท';
+    }
+
+    
+
+    function formatThaiDateTime(val) {
+      if (!val) {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
+      }
+      const s = String(val).trim();
+      if (/^\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}/.test(s)) return s.slice(0, 16);
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) {
+        const dd = String(parsed.getDate()).padStart(2, '0');
+        const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+        const yyyy = parsed.getFullYear();
+        const hh = String(parsed.getHours()).padStart(2, '0');
+        const mi = String(parsed.getMinutes()).padStart(2, '0');
+        return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
+      }
+      return s;
+    }
+
+    function buildLineOrderText(order) {
+      const shopName = (state.settings && state.settings.shopName) || '037Cafe & Studio';
+      const lines = (order.items || []).map(i => `- ${i.name} x${i.qty} (${Number(i.price || 0) * Number(i.qty || 1)} บ.)`).join('\n');
+      const deliveryLabel = order.deliveryType === 'pickup'
+        ? 'รับเองที่ร้าน (ฟรี)'
+        : `จัดส่งทั่ว มมส (${order.deliveryFee != null ? order.deliveryFee : 10} บ.)`;
+      const timeText = formatThaiDateTime(order.createdAt);
+
+      return [
+        `\uD83C\uDF70 ออเดอร์ใหม่! ${shopName}`,
+        `รหัส: ${order.orderId || '-'}`,
+        `เวลา: ${timeText}`,
+        '--------------------',
+        lines,
+        '--------------------',
+        `ค่าเค้ก: ${order.subtotal || 0} บาท`,
+        `วิธีรับ: ${deliveryLabel}`,
+        `\uD83D\uDCB0 ยอดรวมสุทธิ: ${order.total || 0} บาท`,
+        '--------------------',
+        `\uD83D\uDC64 ชื่อเล่น: ${order.customerName || '-'}`,
+        `\uD83D\uDCDE เบอร์โทร: ${order.phone || '-'}`,
+        `\uD83D\uDCCD สถานที่/หอพัก: ${order.location || '-'}`
+      ].join('\n') + (order.note ? `\n\uD83D\uDCDD หมายเหตุ: ${order.note}` : '');
+    }
+
+    function toMessengerSafeText(text) {
+      // แปลงอีโมจิเป็นสัญลักษณ์ชุด Non-Emoji ที่ลิงก์ m.me/?text= แสดงผลได้ครบทุกบรรทัดไม่ขึ้นเครื่องหมาย ?
+      let out = String(text || '')
+        .replace(/\uD83C\uDF70/g, '\u2605') // ★ ออเดอร์ใหม่
+        .replace(/\uD83D\uDCB0/g, '\u0E3F') // ฿ ยอดรวมสุทธิ
+        .replace(/\uD83D\uDC64/g, '\u2726') // ✦ ชื่อเล่น
+        .replace(/\uD83D\uDCDE/g, '\u25C6') // ◆ เบอร์โทร
+        .replace(/\uD83D\uDCCD/g, '\u27A4') // ➤ สถานที่/หอพัก
+        .replace(/\uD83D\uDCDD/g, '\u270E') // ✎ หมายเหตุ
+        .replace(/\u2728/g, '\u2605')
+        .replace(/\u2705/g, '\u0E3F')
+        .replace(/\u260E/g, '\u25C6')
+        .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '')
+        .replace(/[\uFE0E\uFE0F]/g, '');
+      try {
+        out = out.replace(new RegExp('\\p{Extended_Pictographic}', 'gu'), '');
+      } catch (e) {}
+      return out;
+    }
+
+    
+
+    function copyOrderSummary() {
+      const el = document.getElementById('orderSummaryCopy');
+      el.select();
+      document.execCommand('copy');
+      showToast('คัดลอกข้อความออเดอร์แล้วครับ');
+    }
+
+    function openShopLineChat() {
+      const oaId = (state.settings.lineOaId || '@037cafe').replace(/^@?/, '@');
+      window.open('https://line.me/R/ti/p/' + encodeURIComponent(oaId), '_blank');
+    }
+
+    // ==========================================
+    // โหมดร้านค้า (พนักงาน 1234 / เจ้าของร้าน 0370)
+    // ==========================================
+    function openAdminEntry() {
+      if (state.appMode === 'customer') return;
+      if (state.role) openAdminDashboard();
+      else {
+        openPinPromptForMode(state.appMode || null);
+      }
+    }
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    // ==========================================
+    // สรุปยอดขายรายวัน 7 วัน 15 วัน 1 เดือน + ปฏิทินเจ้าของร้าน
+    // ==========================================
+    const THAI_MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    function normalizePinValue(raw, fallback) {
+      let s = String(raw == null ? '' : raw).replace(/^'+/, '').trim();
+      if (!s) s = fallback;
+      if (/^\d{1,3}$/.test(s)) s = s.padStart(4, '0');
+      if (fallback === '0377' && (s === '0370' || s === '370' || s === '377')) s = '0377';
+      return s;
+    }
+
+    function submitPin() {
+      const pin = String(document.getElementById('pinInput').value || '').trim();
+      const ownerPin = normalizePinValue(state.settings.ownerPin, '0377');
+      const staffPin = normalizePinValue(state.settings.staffPin, '1234');
+      state.settings.ownerPin = ownerPin;
+      state.settings.staffPin = staffPin;
+
+      if (pin === ownerPin) state.role = 'owner';
+      else if (pin === staffPin) state.role = 'staff';
+      else { showToast('รหัส PIN ไม่ถูกต้องครับ'); return; }
+
+      saveLocal();
+      closeModal('pinModal', false);
+      updateRoleBadge();
+      openAdminDashboard();
+    }
+
+    function logoutAdmin() {
+      state.role = null;
+      closeModal('adminModal', false);
+      updateRoleBadge();
+      showToast('ออกจากโหมดร้านค้าแล้ว');
+    }
+
+    function updateRoleBadge() {
+      const el = document.getElementById('roleStatusBadge');
+      if (!state.role) el.classList.add('hidden');
+      else {
+        el.classList.remove('hidden');
+        el.textContent = state.role === 'owner' ? '👑 เจ้าของร้าน' : '🧑‍🍳 พนักงาน';
+      }
+    }
+
+    function openAdminDashboard() {
+      document.getElementById('adminTitle').textContent = state.role === 'owner'
+        ? '👑 แผงควบคุมเจ้าของร้าน'
+        : '🧑‍🍳 แผงควบคุมพนักงาน';
+      document.getElementById('tabSettings').style.display = state.role === 'owner' ? 'inline-flex' : 'none';
+      switchAdminTab('cakes');
+      openModal('adminModal');
+    }
+
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      ['cakes', 'add', 'orders', 'settings'].forEach(t => {
+        const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (btn) btn.classList.toggle('active', t === tab);
+      });
+      if (tab === 'cakes') renderAdminCakes();
+      else if (tab === 'add') renderAdminCakeForm();
+      else if (tab === 'orders') renderAdminOrders();
+      else if (tab === 'settings') renderAdminSettings();
+    }
+
+    function renderAdminCakes() {
+      const box = document.getElementById('adminTabContent');
+      const syncBar = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <span style="font-size:13px; color:#6b4b36;">ทั้งหมด ${state.cakes.length} เมนู</span>
+          <button class="btn btn-blue btn-sm" onclick="syncAllDriveImagesNow()">🔄 ซิงค์รูปจาก Google Drive ทั้งร้าน</button>
+        </div>
+      `;
+      if (!state.cakes.length) {
+        box.innerHTML = syncBar + '<p>ยังไม่มีเค้กในระบบ</p>';
+        return;
+      }
+      box.innerHTML = syncBar + state.cakes.map(c => {
+        const ownerDates = state.role === 'owner'
+          ? `<div style="font-size:12px; color:#b45309;">👑 ทำ: ${c.bakedDate || '-'} | ลงขาย: ${c.sellDate || '-'}</div>`
+          : '';
+        const driveTag = c.driveFolderUrl ? `<span class="pill-info" style="background:#e0efff; color:#164e96;">📁 เชื่อม Drive แล้ว</span>` : '';
+        return `
+          <div class="list-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${(c.images && c.images[0]) || ''}" style="width:54px; height:54px; border-radius:8px; object-fit:cover; border:1px solid #ddd;" />
+              <div>
+                <b>${escapeHtml(c.name)}</b> <span class="pill-info">ชั้น ${c.shelf}</span> ${driveTag}
+                <div style="font-size:12px; color:#6b4b36;">ราคา ${c.price} บาท • รูป ${(c.images || []).length} ภาพ</div>
+                ${ownerDates}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="adjustCakeStock('${c.id}', -1)">-1</button>
+              <b style="min-width:44px; text-align:center;">${c.stock} ชิ้น</b>
+              <button class="btn btn-outline btn-sm" onclick="adjustCakeStock('${c.id}', 1)">+1</button>
+              <button class="btn btn-dark btn-sm" onclick="editCake('${c.id}')">แก้ไข</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCake('${c.id}')">ลบ</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function syncAllDriveImagesNow() {
+      if (!hasBackend()) {
+        showToast('กรุณาใส่ Google Apps Script Web App URL ในแท็บ "ตั้งค่า Drive & LINE" ก่อนครับ');
+        return;
+      }
+      showToast('กำลังดึงรูปล่าสุดจาก Google Drive...');
+      try {
+        const res = await callBackend('syncAllDrive');
+        if (res && res.ok) {
+          if (res.cakes && res.cakes.length) state.cakes = res.cakes;
+          saveLocal();
+          renderAll();
+          renderAdminCakes();
+          showToast(`อัปเดตรูปจาก Drive สำเร็จ ${res.updatedCount || 0} เมนู ✅`);
+        } else {
+          showToast(res?.error || 'ซิงค์รูปไม่สำเร็จ');
+        }
+      } catch (err) {
+        showToast('เชื่อมต่อ Google Apps Script ไม่สำเร็จ');
+      }
+    }
+
+    async function adjustCakeStock(id, delta) {
+      const c = state.cakes.find(x => x.id === id);
+      if (!c) return;
+      c.stock = Math.max(0, Number(c.stock) + delta);
+      saveLocal();
+      callBackend('adjustStock', { id, delta }).catch(() => {});
+      renderAll();
+      renderAdminCakes();
+    }
+
+    function editCake(id) {
+      const c = state.cakes.find(x => x.id === id);
+      if (!c) return;
+      state.editingCakeId = id;
+      state.tempImages = JSON.parse(JSON.stringify(c.images || []));
+      switchAdminTab('add');
+    }
+
+    async function deleteCake(id) {
+      if (!confirm('ยืนยันลบเมนูเค้กนี้?')) return;
+      state.cakes = state.cakes.filter(c => c.id !== id);
+      saveLocal();
+      callBackend('deleteCake', { id }).catch(() => {});
+      renderAll();
+      renderAdminCakes();
+      showToast('ลบเมนูเค้กแล้ว');
+    }
+
+    function renderAdminCakeForm() {
+      const editing = state.cakes.find(c => c.id === state.editingCakeId);
+      if (!editing && state.editingCakeId) state.editingCakeId = null;
+      if (!editing && !state.tempImages.length) state.tempImages = [];
+
+      const today = new Date().toISOString().slice(0, 10);
+      const ownerDateFields = state.role === 'owner' ? `
+        <div class="form-full owner-only-box">
+          <div style="font-weight:600; margin-bottom:8px; color:#9a3412;">👑 วันที่ทำเค้ก / วันลงขาย (เฉพาะเจ้าของร้าน)</div>
+          <div class="form-grid">
+            <div>
+              <label>วันที่ทำเค้ก</label>
+              <input id="fBakedDate" type="date" value="${editing ? (editing.bakedDate || today) : today}" />
+            </div>
+            <div>
+              <label>วันลงขาย</label>
+              <input id="fSellDate" type="date" value="${editing ? (editing.sellDate || today) : today}" />
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('adminTabContent').innerHTML = `
+        <div class="form-grid">
+          <div>
+            <label>ชื่อเค้ก *</label>
+            <input id="fCakeName" value="${editing ? escapeHtml(editing.name) : ''}" placeholder="เช่น เค้กแครอท" />
+          </div>
+          <div>
+            <label>ราคา (บาท) *</label>
+            <input id="fCakePrice" type="number" value="${editing ? editing.price : 85}" />
+          </div>
+          <div>
+            <label>จำนวนสต็อก (ชิ้น) *</label>
+            <input id="fCakeStock" type="number" value="${editing ? editing.stock : 5}" />
+          </div>
+          <div>
+            <label>วางโชว์ที่ชั้นไหนในตู้</label>
+            <select id="fCakeShelf">
+              ${[1,2,3,4].map(n => `<option value="${n}" ${(editing ? editing.shelf : 1) == n ? 'selected' : ''}>ชั้นวางที่ ${n}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-full">
+            <label>รายละเอียดเค้ก</label>
+            <textarea id="fCakeDesc" rows="2" placeholder="บอกจุดเด่น รสชาติ ส่วนผสม">${editing ? escapeHtml(editing.desc || '') : ''}</textarea>
+          </div>
+
+          <div class="form-full drive-box">
+            <div class="drive-box-title">📁 ดึงรูปเค้กอัตโนมัติจาก Google Drive</div>
+            <label>ลิงก์โฟลเดอร์ Google Drive ของเค้กนี้ (เช่น โฟลเดอร์รูปเค้กแครอท)</label>
+            <input id="fDriveFolderUrl" value="${editing ? escapeHtml(editing.driveFolderUrl || '') : ''}" placeholder="https://drive.google.com/drive/folders/..." />
+            <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-blue btn-sm" onclick="pullDriveImagesFromInput()">🔄 ดึงรูปจากลิงก์โฟลเดอร์นี้</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="autoFindDriveByCakeName()">✨ ค้นหาโฟลเดอร์จากชื่อเค้กอัตโนมัติ</button>
+            </div>
+            <div id="driveStatusText" style="font-size:12px; color:#164e96; margin-top:6px;"></div>
+          </div>
+
+          <div class="form-full">
+            <label>หรืออัปโหลดรูปจากเครื่องเพิ่มเติม (เลือกได้หลายรูป)</label>
+            <input type="file" accept="image/*" multiple onchange="handleImageUpload(event)" />
+            <div id="uploadPreviewList" class="gallery-thumbs" style="margin-top:8px;"></div>
+          </div>
+          ${ownerDateFields}
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveCakeForm()">💾 ${editing ? 'บันทึกการแก้ไข' : 'เพิ่มเค้กเข้าตู้โชว์'}</button>
+          ${editing ? `<button class="btn btn-outline" onclick="state.editingCakeId=null; state.tempImages=[]; renderAdminCakeForm()">ยกเลิกแก้ไข</button>` : ''}
+        </div>
+      `;
+      renderTempImagePreviews();
+    }
+
+    async function pullDriveImagesFromInput() {
+      const folderUrl = document.getElementById('fDriveFolderUrl').value.trim();
+      const statusEl = document.getElementById('driveStatusText');
+      if (!folderUrl) { showToast('กรุณาวางลิงก์โฟลเดอร์ Google Drive ก่อนครับ'); return; }
+      if (!hasBackend()) {
+        statusEl.textContent = '⚠️ กรุณานำ URL ของ Google Apps Script ไปวางในแท็บ "ตั้งค่า Drive & LINE" ก่อนครับ';
+        return;
+      }
+      statusEl.textContent = '⏳ กำลังดึงรูปจาก Google Drive...';
+      try {
+        const res = await callBackend('driveImages', { folder: folderUrl });
+        if (res && res.ok && res.images && res.images.length) {
+          state.tempImages = res.images;
+          renderTempImagePreviews();
+          statusEl.textContent = `✅ ดึงรูปจากโฟลเดอร์ "${res.folderName}" สำเร็จ ${res.count} รูปแล้ว!`;
+          showToast(`ดึงรูปสำเร็จ ${res.count} รูป ✅`);
+        } else {
+          statusEl.textContent = '❌ ' + (res?.error || 'ไม่พบไฟล์รูปภาพในโฟลเดอร์นี้');
+        }
+      } catch (err) {
+        statusEl.textContent = '❌ เชื่อมต่อ Google Apps Script ไม่สำเร็จ';
+      }
+    }
+
+    async function autoFindDriveByCakeName() {
+      const cakeName = document.getElementById('fCakeName').value.trim();
+      const statusEl = document.getElementById('driveStatusText');
+      if (!cakeName) { showToast('กรุณากรอกชื่อเค้กก่อน เช่น เค้กแครอท'); return; }
+      if (!hasBackend()) {
+        statusEl.textContent = '⚠️ กรุณาตั้งค่า Google Apps Script Web App URL ในแท็บ "ตั้งค่า Drive & LINE" ก่อนครับ';
+        return;
+      }
+      statusEl.textContent = `⏳ กำลังค้นหาโฟลเดอร์ "${cakeName}" ใน Google Drive...`;
+      try {
+        const res = await callBackend('findDriveByName', {
+          name: cakeName,
+          rootFolder: state.settings.rootDriveFolder || ''
+        });
+        if (res && res.ok && res.images && res.images.length) {
+          document.getElementById('fDriveFolderUrl').value = res.folderUrl || '';
+          state.tempImages = res.images;
+          renderTempImagePreviews();
+          statusEl.textContent = `✅ เจอโฟลเดอร์ "${res.folderName}" และดึงรูปมาแล้ว ${res.count} รูป!`;
+          showToast(`ดึงรูป "${res.folderName}" สำเร็จ ${res.count} รูป ✅`);
+        } else {
+          statusEl.textContent = '❌ ' + (res?.error || 'ไม่พบโฟลเดอร์ที่ตรงกัน');
+        }
+      } catch (err) {
+        statusEl.textContent = '❌ เชื่อมต่อ Google Apps Script ไม่สำเร็จ';
+      }
+    }
+
+    function handleImageUpload(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          compressImageDataUrl(ev.target.result, 720, (compressed) => {
+            state.tempImages.push(compressed);
+            renderTempImagePreviews();
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressImageDataUrl(dataUrl, maxWidth, cb) {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        cb(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = dataUrl;
+    }
+
+    function renderTempImagePreviews() {
+      const box = document.getElementById('uploadPreviewList');
+      if (!box) return;
+      box.innerHTML = state.tempImages.map((src, idx) => `
+        <div style="position:relative; display:inline-block;">
+          <img src="${src}" style="width:68px; height:68px; object-fit:cover; border-radius:8px; border:1.5px solid #cba;" />
+          <button type="button" onclick="state.tempImages.splice(${idx},1); renderTempImagePreviews();" style="position:absolute; top:-4px; right:-4px; border:none; background:#c93b3b; color:#fff; width:20px; height:20px; border-radius:50%; cursor:pointer; font-size:11px;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function saveCakeForm() {
+      const name = document.getElementById('fCakeName').value.trim();
+      const price = Number(document.getElementById('fCakePrice').value || 0);
+      const stock = Math.max(0, Number(document.getElementById('fCakeStock').value || 0));
+      const shelf = Number(document.getElementById('fCakeShelf').value || 1);
+      const desc = document.getElementById('fCakeDesc').value.trim();
+      const driveFolderUrl = document.getElementById('fDriveFolderUrl').value.trim();
+
+      if (!name || price <= 0) {
+        showToast('กรุณากรอกชื่อเค้กและราคาให้ถูกต้องครับ');
+        return;
+      }
+
+      const existing = state.cakes.find(c => c.id === state.editingCakeId);
+      let finalImages = state.tempImages.length ? state.tempImages : (existing ? existing.images : []);
+
+      const cakeObj = {
+        id: existing ? existing.id : ('CAKE-' + Date.now()),
+        name, price, stock, shelf, desc,
+        driveFolderUrl,
+        images: finalImages,
+        bakedDate: state.role === 'owner' ? (document.getElementById('fBakedDate')?.value || '') : (existing?.bakedDate || ''),
+        sellDate: state.role === 'owner' ? (document.getElementById('fSellDate')?.value || '') : (existing?.sellDate || '')
+      };
+
+      if (hasBackend()) {
+        showToast('กำลังบันทึกและซิงค์รูปจาก Google Drive...');
+        try {
+          const res = await callBackend('saveCake', { cake: cakeObj });
+          if (res && res.ok) {
+            if (res.images && res.images.length) cakeObj.images = res.images;
+            if (res.driveFolderUrl) cakeObj.driveFolderUrl = res.driveFolderUrl;
+          }
+        } catch (e) {}
+      }
+
+      if (!cakeObj.images || !cakeObj.images.length) {
+        cakeObj.images = [makeCakeSvg('#fff5ea', '#d49a6a', '#fff', '#e63946', '🍰')];
+      }
+
+      if (existing) {
+        const idx = state.cakes.findIndex(c => c.id === existing.id);
+        state.cakes[idx] = cakeObj;
+      } else {
+        state.cakes.push(cakeObj);
+      }
+
+      state.editingCakeId = null;
+      state.tempImages = [];
+      saveLocal();
+      renderAll();
+      switchAdminTab('cakes');
+      showToast('บันทึกข้อมูลเค้กเรียบร้อย 🍰');
+    }
+
+    function renderAdminOrders() {
+      const box = document.getElementById('adminTabContent');
+      if (!state.orders.length) {
+        box.innerHTML = '<p style="text-align:center; color:#6b4b36;">ยังไม่มีรายการออเดอร์ลูกค้า</p>';
+        return;
+      }
+      box.innerHTML = state.orders.map(o => `
+        <div class="list-row" style="align-items:flex-start;">
+          <div>
+            <b>${escapeHtml(o.orderId)}</b> · <span class="pill-info">${escapeHtml(formatThaiDateTime(o.createdAt))}</span>
+            <div style="font-size:13px; margin-top:4px;">
+              👤 <b>${escapeHtml(o.customerName)}</b> (${escapeHtml(o.phone)}) | 📍 ${escapeHtml(o.location)}
+            </div>
+            <div style="font-size:13px; color:#533524; margin-top:4px;">
+              ${(o.items || []).map(i => `${escapeHtml(i.name)} x${i.qty}`).join(', ')}
+            </div>
+            <div style="font-size:13px; font-weight:600; color:var(--accent); margin-top:2px;">
+              ยอดรวม: ${o.total} บาท (ค่าส่ง ${o.deliveryFee} บ.)
+            </div>
+          </div>
+          <div>
+            <select onchange="changeOrderStatus('${o.orderId}', this.value)" style="width:auto;">
+              ${['รอดำเนินการ', 'กำลังจัดส่ง', 'เสร็จสิ้น', 'ยกเลิก'].map(st =>
+                `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function changeOrderStatus(orderId, status) {
+      const o = state.orders.find(x => x.orderId === orderId);
+      const oldStatus = o ? o.status : '';
+      if (o) o.status = status;
+      saveLocal();
+
+      const updatedBy = state.role === 'owner' ? 'เจ้าของร้าน' : 'พนักงาน';
+      showToast(`กำลังอัปเดตสถานะเป็น "${status}" และแจ้งเตือน LINE...`);
+
+      try {
+        const res = await callBackend('updateOrderStatus', {
+          orderId,
+          status,
+          oldStatus,
+          updatedBy,
+          order: o || null
+        });
+        if (res && res.ok && res.lineNotified) {
+          showToast(`อัปเดตเป็น "${status}" และแจ้งเตือนเข้า LINE แล้ว ✅`);
+        } else {
+          showToast(`อัปเดตสถานะเป็น "${status}" แล้ว`);
+        }
+      } catch (err) {
+        showToast(`อัปเดตสถานะในเครื่องเป็น "${status}" แล้ว (แจ้งเตือน LINE ไม่สำเร็จ)`);
+      }
+    }
+
+    
+
+    function renderAdminSettings() {
+      const s = state.settings;
+      const shareHtml = (typeof renderShareLinksCard === 'function') ? renderShareLinksCard() : '';
+      const ownerPinVal = (typeof normalizePinValue === 'function') ? normalizePinValue(s.ownerPin, '0377') : (s.ownerPin || '0377');
+      const staffPinVal = (typeof normalizePinValue === 'function') ? normalizePinValue(s.staffPin, '1234') : (s.staffPin || '1234');
+
+      document.getElementById('adminTabContent').innerHTML = `
+        ${shareHtml}
+        <div class="form-grid">
+          <div class="form-full drive-box">
+            <div class="drive-box-title">🔗 การเชื่อมต่อ Google Apps Script, Google Drive &amp; โดเมนเว็บ</div>
+            <div class="form-grid">
+              <div class="form-full">
+                <label>Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
+                <input id="sGasUrl" value="${escapeHtml(s.gasUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <div class="form-full">
+                <label>URL เว็บหลักสำหรับสร้างลิงก์แชร์ (เว้นว่างได้)</label>
+                <input id="sShareBaseUrl" value="${escapeHtml(s.shareBaseUrl || '')}" placeholder="เช่น https://037cafe-cake.web.app" />
+              </div>
+              <div class="form-full">
+                <label>ลิงก์โฟลเดอร์หลักใน Google Drive</label>
+                <input id="sRootDriveFolder" value="${escapeHtml(s.rootDriveFolder || '')}" placeholder="https://drive.google.com/drive/folders/..." />
+              </div>
+            </div>
+          </div>
+          <div>
+            <label>ชื่อร้าน</label>
+            <input id="sShopName" value="${escapeHtml(s.shopName)}" />
+          </div>
+          <div>
+            <label>ค่าจัดส่งทั่ว มมส (บาท)</label>
+            <input id="sDeliveryFee" type="number" value="${s.deliveryFee}" />
+          </div>
+          <div>
+            <label>LINE OA ID (สำหรับแอดไลน์และส่งข้อความ)</label>
+            <input id="sLineOaId" value="${escapeHtml(s.lineOaId || '@037cafe')}" placeholder="@037cafe" />
+          </div>
+          <div>
+            <label>ลิงก์ Messenger เพจร้าน</label>
+            <input id="sMessengerUrl" value="${escapeHtml(s.messengerUrl || 'm.me/181912898332913')}" placeholder="m.me/181912898332913" />
+          </div>
+          <div>
+            <label>LINE To ID (User ID / Group ID)</label>
+            <input id="sLineToId" value="${escapeHtml(s.lineToId || '')}" />
+          </div>
+          <div>
+            <label>LINE Messaging API Channel Access Token</label>
+            <input id="sLineToken" type="password" value="${escapeHtml(s.lineToken || '')}" />
+          </div>
+          <div>
+            <label>PIN พนักงาน</label>
+            <input id="sStaffPin" value="${escapeHtml(staffPinVal)}" />
+          </div>
+          <div>
+            <label>PIN เจ้าของร้าน</label>
+            <input id="sOwnerPin" value="${escapeHtml(ownerPinVal)}" />
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px; width:100%;" onclick="saveSettingsForm()">💾 บันทึกการตั้งค่าร้าน &amp; อัปเดตลิงก์</button>
+      `;
+    }
+
+    async function saveSettingsForm() {
+      state.settings.shopName = document.getElementById('sShopName').value.trim() || '037Cafe & Studio';
+      state.settings.deliveryFee = Number(document.getElementById('sDeliveryFee').value || 10);
+      state.settings.lineOaId = document.getElementById('sLineOaId').value.trim() || '@037cafe';
+      state.settings.messengerUrl = document.getElementById('sMessengerUrl').value.trim() || 'm.me/181912898332913';
+      state.settings.gasUrl = document.getElementById('sGasUrl').value.trim();
+      state.settings.shareBaseUrl = (document.getElementById('sShareBaseUrl')?.value || '').trim();
+      state.settings.rootDriveFolder = document.getElementById('sRootDriveFolder').value.trim();
+      state.settings.lineToken = document.getElementById('sLineToken').value.trim();
+      state.settings.lineToId = document.getElementById('sLineToId').value.trim();
+      state.settings.staffPin = document.getElementById('sStaffPin').value.trim() || '1234';
+      state.settings.ownerPin = document.getElementById('sOwnerPin').value.trim() || '0377';
+
+      saveLocal();
+      callBackend('saveSettings', { settings: state.settings }).catch(() => {});
+      renderAll();
+      renderAdminSettings();
+      showToast('บันทึกการตั้งค่าร้านเรียบร้อยครับ 👑');
+    }
+
+    
+
+    // Utilities
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id, shouldResetCamera) {
+      document.getElementById(id).classList.remove('open');
+      if (shouldResetCamera) resetCamera();
+    }
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function hideToast() {
+      const t = document.getElementById('toast');
+      if (t) t.classList.remove('show');
+      clearTimeout(window._toastTimer);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.onclick = hideToast;
+      t.classList.remove('show');
+      void t.offsetWidth;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.remove('show');
+      }, 2200);
+    }
+
+    loadInitialData().then(() => {
+      const m = detectInitialMode();
+      if (m) {
+        applyInitialMode(m);
+      } else if (typeof google !== 'undefined' && google.script && google.script.url) {
+        google.script.url.getLocation(loc => {
+          const gm = (loc && loc.parameter && loc.parameter.mode) ? String(loc.parameter.mode).toLowerCase() : '';
+          if (['owner', 'staff', 'customer'].includes(gm)) applyInitialMode(gm);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
