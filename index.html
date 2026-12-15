@@ -1097,6 +1097,66 @@
     background: #f5e6d3;
   }
 </style>
+<style id="cal-live-sync-v10">
+  .cal-sync-bar {
+    max-width: 520px;
+    margin: 0 auto 12px;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: #475569;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  }
+  .cal-sync-bar.syncing {
+    border-color: #f59e0b;
+    background: #fffbeb;
+    color: #92400e;
+  }
+  .cal-sync-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .cal-sync-spinner {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #f59e0b;
+    border-top-color: transparent;
+    display: inline-block;
+    animation: calSpin 0.75s linear infinite;
+    flex-shrink: 0;
+  }
+  .cal-sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  @keyframes calSpin { to { transform: rotate(360deg); } }
+  .cal-sync-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cal-sync-btn:hover { background: #f1f5f9; }
+</style>
 </head>
 <body>
 
@@ -1380,8 +1440,8 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
     function saveLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         cakes: state.cakes,
-        logs: state.logs.slice(0, 400),
-        sysLogs: (state.sysLogs || []).slice(0, 200),
+        logs: (state.logs || []).slice(0, 1500),
+        sysLogs: (state.sysLogs || []).slice(0, 400),
         settings: state.settings,
         viewMode: 'quick',
         role: state.role,
@@ -1389,7 +1449,11 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
         activeTemplateId: state.activeTemplateId,
         menuHideOut: state.menuHideOut,
         menuShowQty: state.menuShowQty,
-        menuShowFooter: state.menuShowFooter
+        menuShowFooter: state.menuShowFooter,
+        selectedCalDate: state.selectedCalDate || todayISO(),
+        calYear: state.calYear,
+        calMonth: state.calMonth,
+        calView: state.calView || 'month'
       }));
     }
 
@@ -1407,6 +1471,10 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
           if (typeof saved.menuHideOut === 'boolean') state.menuHideOut = saved.menuHideOut;
           state.menuShowQty = typeof saved.menuShowQty === 'boolean' ? saved.menuShowQty : true;
           if (typeof saved.menuShowFooter === 'boolean') state.menuShowFooter = saved.menuShowFooter;
+          if (saved.selectedCalDate) state.selectedCalDate = saved.selectedCalDate;
+          if (saved.calYear != null) state.calYear = saved.calYear;
+          if (saved.calMonth != null) state.calMonth = saved.calMonth;
+          if (saved.calView) state.calView = saved.calView;
         } else {
           state.cakes = DEFAULT_CAKES.map(normalizeCake);
           state.menuShowQty = true;
@@ -1416,7 +1484,6 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
         state.menuShowQty = true;
       }
 
-      // เปิดแอพขึ้นมาให้เป็นโหมด พนักงาน / แอดมิน ทันทีไม่ต้องใส่รหัสผ่าน
       state.role = 'staff';
       state.reorderMode = false;
 
@@ -1426,10 +1493,26 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       if (modeParam === 'owner') { setTimeout(openRoleModal, 250); }
       if (state.page === 'baker') state.page = 'cabinet';
 
+      if (!window._cakeStorageBound) {
+        window._cakeStorageBound = true;
+        window.addEventListener('storage', ev => {
+          if (ev.key !== STORAGE_KEY || !ev.newValue) return;
+          try {
+            const next = JSON.parse(ev.newValue);
+            if (Array.isArray(next.cakes) && next.cakes.length) state.cakes = next.cakes.map(normalizeCake);
+            if (Array.isArray(next.logs)) state.logs = next.logs;
+            if (Array.isArray(next.sysLogs)) state.sysLogs = next.sysLogs;
+            renderApp();
+          } catch (e) {}
+        });
+      }
+
       renderApp();
       syncFromServer(true);
-      setInterval(() => syncFromServer(true), 25000);
+      setInterval(() => syncFromServer(true), 20000);
     }
+
+    
 
     function callBackend(action, payload = {}) {
       return new Promise((resolve, reject) => {
@@ -1438,6 +1521,7 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
           if (action === 'init') r.apiGetInitialData();
           else if (action === 'saveCake') r.apiSaveCakeAndLog(payload.cake, payload.log || null);
           else if (action === 'deleteCake') r.apiDeleteCake(payload.id, payload.log || null);
+          else if (action === 'addLog') r.apiAddLog(payload.log || null);
           else if (action === 'saveSettings') r.apiSaveSettings(payload.settings, payload.log || null);
           else if (action === 'driveImages') r.apiFetchDriveFolderImages(payload.folder || '');
           else if (action === 'findDriveByName') r.apiFindDriveImagesByCakeName(payload.name || '', payload.rootFolder || '');
@@ -1453,11 +1537,16 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
         if (!gasUrl) { resolve({ ok: false, localOnly: true }); return; }
 
         if (action === 'init') {
-          fetch(gasUrl + '?action=init').then(res => res.json()).then(resolve).catch(reject);
+          const sep = gasUrl.includes('?') ? '&' : '?';
+          fetch(gasUrl + sep + 'action=init&_t=' + Date.now(), { cache: 'no-store' })
+            .then(res => res.json())
+            .then(resolve)
+            .catch(reject);
           return;
         }
         fetch(gasUrl, {
           method: 'POST',
+          cache: 'no-store',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(Object.assign({ action }, payload))
         }).then(res => res.json()).then(resolve).catch(reject);
@@ -1471,21 +1560,142 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       if (txt && label) txt.textContent = label;
     }
 
+    function nowClockHMS() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function updateCalSyncBarDom(syncing, customText) {
+      const bar = document.getElementById('calLiveSyncBar');
+      const lbl = document.getElementById('calLiveSyncLabel');
+      const ico = document.getElementById('calLiveSyncIcon');
+      if (!bar || !lbl || !ico) return;
+      const pendingCount = (state.logs || []).filter(l => l && l._synced === false).length;
+      bar.classList.toggle('syncing', Boolean(syncing || pendingCount > 0));
+      ico.className = syncing ? 'cal-sync-spinner' : 'cal-sync-dot';
+      if (customText) {
+        lbl.textContent = customText;
+      } else if (syncing) {
+        lbl.textContent = 'กำลังซิงค์ยอดขายเค้กล่าสุดกับ Google Sheets...';
+      } else if (pendingCount > 0) {
+        lbl.textContent = `มีรายการขายรอซิงค์ขึ้นชีต ${pendingCount} รายการ (กำลังส่งซ้ำอัตโนมัติ)`;
+      } else {
+        lbl.textContent = `ปฏิทินซิงค์ตรงกันแล้ว (ล่าสุด ${state.lastSyncClock || nowClockHMS()})`;
+      }
+    }
+
+    function getLogSortScore(l) {
+      const iso = normalizeLogDateISO(l);
+      const tMatch = String((l && l.createdAt) || '').match(/(\d{1,2}):(\d{2})/);
+      const hm = tMatch ? (String(tMatch[1]).padStart(2, '0') + ':' + tMatch[2]) : '00:00';
+      const ts = Number((l && l._createdMs) || 0);
+      return `${iso} ${hm} ${String(ts).padStart(15, '0')}`;
+    }
+
+    function mergeLogsSafely(serverLogs, localLogs, serverResetAt) {
+      const srvReset = Number(serverResetAt || 0);
+      const locReset = Number((state.settings && state.settings.lastResetAt) || 0);
+
+      if (srvReset > locReset) {
+        return (serverLogs || []).map(l => Object.assign({}, l, { _synced: true }));
+      }
+
+      const map = new Map();
+      const todayStr = todayISO();
+
+      (serverLogs || []).forEach(l => {
+        if (!l) return;
+        const key = String(l.logId || `${normalizeLogDateISO(l)}|${l.createdAt}|${l.cakeId}|${l.actionType}|${l.qty}`);
+        map.set(key, Object.assign({}, l, { _synced: true }));
+      });
+
+      (localLogs || []).forEach(l => {
+        if (!l) return;
+        const key = String(l.logId || `${normalizeLogDateISO(l)}|${l.createdAt}|${l.cakeId}|${l.actionType}|${l.qty}`);
+        if (!map.has(key)) {
+          const isUnsynced = l._synced === false;
+          const isFreshToday = normalizeLogDateISO(l) === todayStr && (!srvReset || Number(l._createdMs || 0) > srvReset);
+          if (isUnsynced || isFreshToday) {
+            map.set(key, Object.assign({}, l, { _synced: false }));
+          }
+        }
+      });
+
+      return Array.from(map.values()).sort((a, b) => getLogSortScore(b).localeCompare(getLogSortScore(a)));
+    }
+
+    async function retryUnsyncedLogs() {
+      if (!hasBackend() || window._retryLogsRunning) return;
+      const nowMs = Date.now();
+      const unsynced = [...(state.logs || []), ...(state.sysLogs || [])].filter(
+        l => l && l._synced === false && !l._retrying && (nowMs - Number(l._createdMs || 0) > 4000)
+      );
+      if (!unsynced.length) return;
+
+      window._retryLogsRunning = true;
+      let pushedAny = false;
+      try {
+        for (const item of unsynced.slice(0, 15)) {
+          item._retrying = true;
+          const clean = Object.assign({}, item);
+          delete clean._synced;
+          delete clean._createdMs;
+          delete clean._retrying;
+          delete clean._pendingUntil;
+          try {
+            const res = await callBackend('addLog', { log: clean });
+            if (res && res.ok) {
+              item._synced = true;
+              pushedAny = true;
+            }
+          } catch (e) {}
+          item._retrying = false;
+        }
+        if (pushedAny) {
+          state.lastSyncClock = nowClockHMS();
+          saveLocal();
+          updateCalSyncBarDom(false);
+        }
+      } finally {
+        window._retryLogsRunning = false;
+      }
+    }
+
     async function syncFromServer(silent = false) {
       if (!hasBackend()) return;
-      if (silent && (document.querySelector('.modal-backdrop.open') || state.reorderMode || window._cakeOrderSaveTimer)) return;
+      if (window._syncInFlight) return;
+      if (silent) {
+        if (document.querySelector('.modal-backdrop.open')) return;
+        if (state.reorderMode || window._cakeOrderSaveTimer) return;
+        if ((window._pendingWrites || 0) > 0) return;
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
+      }
+
+      window._syncInFlight = true;
+      state.isSyncing = true;
       setSyncIndicator(true, 'กำลังซิงค์ข้อมูลล่าสุด...');
+      updateCalSyncBarDom(true);
+
       try {
         const res = await callBackend('init');
         if (res && res.ok) {
-          if (res.cakes && res.cakes.length) state.cakes = res.cakes.map(normalizeCake);
-          if (Array.isArray(res.logs)) state.logs = res.logs;
-          if (Array.isArray(res.sysLogs)) state.sysLogs = res.sysLogs;
+          const srvResetAt = Number((res.settings && res.settings.lastResetAt) || 0);
+          if ((window._pendingWrites || 0) === 0 && res.cakes && res.cakes.length) {
+            state.cakes = res.cakes.map(normalizeCake);
+          }
+          if (Array.isArray(res.logs)) {
+            state.logs = mergeLogsSafely(res.logs, state.logs, srvResetAt);
+          }
+          if (Array.isArray(res.sysLogs)) {
+            state.sysLogs = mergeLogsSafely(res.sysLogs, state.sysLogs, srvResetAt);
+          }
           if (res.settings) {
+            const localOrder = state.settings.cakeOrderJson;
             state.settings = Object.assign({}, state.settings, res.settings);
             if (!state.settings.gasUrl) state.settings.gasUrl = DEFAULT_GAS_URL;
+            if (!res.settings.cakeOrderJson && localOrder) state.settings.cakeOrderJson = localOrder;
           }
-          // ดึงรูปจาก Drive ให้เค้กที่ยังเป็น SVG
           for (const cake of state.cakes) {
             const firstImg = (cake.images && cake.images[0]) || '';
             if (cake.driveFolderUrl && (!firstImg || firstImg.startsWith('data:image/svg+xml'))) {
@@ -1495,17 +1705,25 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
               } catch (e) {}
             }
           }
+          state.lastSyncClock = nowClockHMS();
+          state.lastSyncText = `ซิงค์ล่าสุด ${state.lastSyncClock} · อัปเดตอัตโนมัติ`;
           saveLocal();
           renderApp();
-          state.lastSyncText = `ซิงค์ล่าสุด ${nowTimeShort()} น. · อัปเดตอัตโนมัติ`;
           setSyncIndicator(false, state.lastSyncText);
-          if (!silent) showToast('อัปเดตสต็อกล่าสุดเรียบร้อย ✅');
+          updateCalSyncBarDom(false);
+          retryUnsyncedLogs();
+          if (!silent) showToast('ซิงค์ยอดขายและสต็อกล่าสุดแล้ว ✅');
         } else {
           setSyncIndicator(false, 'โหมดออฟไลน์ในเครื่อง');
+          updateCalSyncBarDom(false, 'ใช้ข้อมูลในเครื่อง (ยังไม่ได้เชื่อมต่อชีต)');
         }
       } catch (err) {
-        setSyncIndicator(false, 'เชื่อมต่อชีตไม่สำเร็จ (ใช้ข้อมูลในเครื่อง)');
+        setSyncIndicator(false, 'เชื่อมต่อชีตไม่สำเร็จ (เก็บข้อมูลในเครื่องไว้แล้ว)');
+        updateCalSyncBarDom(false, 'ซิงค์ไม่สำเร็จ — ข้อมูลในเครื่องยังอยู่ครบ');
         if (!silent) showToast('ไม่สามารถซิงค์กับ Google Sheets ได้ในขณะนี้');
+      } finally {
+        state.isSyncing = false;
+        window._syncInFlight = false;
       }
     }
 
@@ -1549,35 +1767,77 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
     function pushLogAndSaveCake(cake, actionType, qty, note = '') {
       const isSale = ['ขายหน้าร้าน', 'ขายทางแชท', 'ขายออกส่ง', 'เดลิเวอรี'].includes(actionType);
       const isSys = isSystemLogEntry({ actionType });
+      const todayStr = todayISO();
+      const unitP = Number(cake.price || 0);
+      const qtyN = Number(qty || 0);
+      const nowMs = Date.now();
+
       const logEntry = {
-        logId: 'LOG-' + Date.now(),
+        logId: 'LOG-' + nowMs + '-' + Math.floor(Math.random() * 10000),
         createdAt: nowThaiDateTime(),
-        dateISO: todayISO(),
+        dateISO: todayStr,
         actor: getRoleLabel(state.role),
         cakeId: cake.id,
         cakeName: cake.name,
         actionType: actionType,
-        qty: Number(qty || 0),
-        unitPrice: Number(cake.price || 0),
-        amount: isSale ? Number(cake.price || 0) * Number(qty || 0) : 0,
+        qty: qtyN,
+        unitPrice: unitP,
+        amount: isSale ? unitP * qtyN : 0,
         note: note,
-        logCategory: isSys ? 'system' : 'stock'
+        logCategory: isSys ? 'system' : 'stock',
+        _createdMs: nowMs,
+        _synced: false
       };
+
       if (isSys) {
         if (!Array.isArray(state.sysLogs)) state.sysLogs = [];
         state.sysLogs.unshift(logEntry);
       } else {
         state.logs.unshift(logEntry);
       }
+
+      if (isSale) {
+        const nowD = new Date();
+        state.selectedCalDate = todayStr;
+        state.calYear = nowD.getFullYear();
+        state.calMonth = nowD.getMonth();
+        state.lastSyncClock = nowClockHMS();
+      }
+
       saveLocal();
       renderApp();
-      callBackend('saveCake', { cake, log: logEntry })
+
+      window._pendingWrites = (window._pendingWrites || 0) + 1;
+      setSyncIndicator(true, isSale ? 'กำลังบันทึกยอดขายลงปฏิทินและ Google Sheets...' : 'กำลังบันทึกข้อมูล...');
+      updateCalSyncBarDom(true, 'กำลังซิงค์ยอดขายเข้า Google Sheets...');
+
+      const cleanLogForCloud = Object.assign({}, logEntry);
+      delete cleanLogForCloud._createdMs;
+      delete cleanLogForCloud._synced;
+
+      callBackend('saveCake', { cake, log: cleanLogForCloud })
         .then(res => {
+          window._pendingWrites = Math.max(0, (window._pendingWrites || 1) - 1);
+          if (res && res.ok) {
+            logEntry._synced = true;
+            state.lastSyncClock = nowClockHMS();
+            saveLocal();
+          }
           if (res && res.lineError) {
             showToast('⚠️ บันทึกแล้ว แต่แจ้งเตือน LINE ไม่สำเร็จ: ' + res.lineError);
           }
+          setSyncIndicator(false, `ซิงค์ล่าสุด ${state.lastSyncClock || nowClockHMS()} · อัปเดตอัตโนมัติ`);
+          updateCalSyncBarDom(false);
+          if ((window._pendingWrites || 0) === 0 && res && res.ok) {
+            setTimeout(() => syncFromServer(true), 600);
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          window._pendingWrites = Math.max(0, (window._pendingWrites || 1) - 1);
+          saveLocal();
+          setSyncIndicator(false, 'บันทึกในเครื่องแล้ว (รอซิงค์ขึ้นชีตอัตโนมัติ)');
+          updateCalSyncBarDom(false);
+        });
     }
 
     // ==========================================
@@ -1678,6 +1938,9 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
         document.getElementById('mnav-' + p)?.classList.toggle('active', p === page);
       });
       renderApp();
+      if (page === 'logs' || page === 'cabinet') {
+        syncFromServer(true);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3469,6 +3732,14 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
         </div>
 
         <!-- 2) การ์ดสรุปประจำวันโทนเข้มแบบภาพตัวอย่าง (เน้นจำนวนเค้กที่ขายได้เป็นตัวเลขหลัก) -->
+                <div id="calLiveSyncBar" class="cal-sync-bar ${state.isSyncing ? 'syncing' : ''}">
+          <span class="cal-sync-left">
+            <span id="calLiveSyncIcon" class="${state.isSyncing ? 'cal-sync-spinner' : 'cal-sync-dot'}"></span>
+            <span id="calLiveSyncLabel">${state.isSyncing ? 'กำลังซิงค์ยอดขายเค้กล่าสุดกับ Google Sheets...' : `ปฏิทินซิงค์ตรงกันแล้ว (ล่าสุด ${state.lastSyncClock || nowClockHMS()})`}</span>
+          </span>
+          <button type="button" class="cal-sync-btn" onclick="syncFromServer(false)">🔄 ซิงค์ตอนนี้</button>
+        </div>
+
         <div class="dark-summary-card">
           <div class="dark-sum-top">
             <div class="dark-sum-date">สรุปประจำวันที่ <b>${formatThaiFullDateLabel(selISO)}</b></div>
