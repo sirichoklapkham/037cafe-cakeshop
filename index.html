@@ -529,6 +529,574 @@
     min-height: 34px;
   }
 </style>
+<style id="v4-admin-template-css">
+  @media (max-width: 720px) {
+    .mobile-dock {
+      grid-template-columns: repeat(4, 1fr) !important;
+    }
+  }
+  .tpl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .tpl-pill {
+    border: 1.5px solid #d5bca3;
+    background: #ffffff;
+    color: var(--wood-dark);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .tpl-pill.active {
+    background: var(--wood-dark);
+    color: #fffaf2;
+    border-color: var(--wood-dark);
+    font-weight: 600;
+  }
+  .tpl-add-pill {
+    border: 1.5px dashed var(--accent);
+    background: #fff7ed;
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tpl-manage-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #fbf5ec;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+  }
+  .var-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 8px;
+  }
+  .var-chip {
+    background: #eef6ff;
+    border: 1px solid #93c5fd;
+    color: #1e40af;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .var-chip:active { transform: scale(0.96); }
+</style>
+<style id="calendar-year-ranking-v7">
+  .cal-shell {
+    background: #ffffff;
+    border: 1.5px solid #e8edf2;
+    border-radius: 22px;
+    padding: 14px 13px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    margin: 0 auto 12px;
+    max-width: 520px;
+  }
+  .cal-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .cal-title-btn {
+    background: transparent;
+    border: none;
+    padding: 3px 4px;
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #1e293b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .cal-title-ico {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #fef3c7;
+    color: #d97706;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .cal-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .cal-circle-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .cal-circle-btn:hover { background: #f1f5f9; }
+  .cal-mini-pill {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cal-mini-pill.active {
+    background: #1e293b;
+    color: #fde68a;
+    border-color: #1e293b;
+  }
+
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+  .cal-weekdays div:first-child { color: #f43f5e; }
+
+  .cal-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .cal-day-cell {
+    height: 54px;
+    border-radius: 13px;
+    padding: 4px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    background: #ffffff;
+    border: 1px solid #f1f5f9;
+    transition: all 0.14s ease;
+    overflow: hidden;
+  }
+  .cal-day-cell.empty {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+  .cal-day-cell:not(.empty):hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+  }
+  .cal-day-cell.selected {
+    background: linear-gradient(180deg, #f59e0b 0%, #f59e0b 100%) !important;
+    border-color: #d97706 !important;
+    box-shadow: 0 5px 12px rgba(245, 158, 11, 0.32);
+  }
+  .cal-day-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 15px;
+    line-height: 1;
+  }
+  .cal-day-head.has-bag {
+    justify-content: space-between;
+    padding: 0 3px;
+  }
+  .cal-bag-ico { font-size: 11px; line-height: 1; }
+  .cal-num {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .cal-day-head.has-bag .cal-num {
+    color: #e11d48;
+    font-weight: 700;
+  }
+  .cal-day-cell.selected .cal-num {
+    color: #1e1b18 !important;
+    font-weight: 700;
+  }
+  .cal-pcs-main {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+  .cal-day-cell.selected .cal-pcs-main {
+    color: #1e1b18;
+  }
+  .cal-dash {
+    font-size: 11px;
+    color: #cbd5e1;
+    line-height: 1;
+  }
+  .cal-day-cell.selected .cal-dash {
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .cal-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .cal-status-dot.green { background: #10b981; }
+  .cal-status-dot.pink { background: #f43f5e; }
+  .cal-status-dot.amber { background: #f59e0b; }
+  .cal-day-cell.selected .cal-status-dot {
+    background: #ffffff !important;
+  }
+
+  /* ปฏิทินทั้งปี 12 เดือน (กะทัดรัดบนมือถือ) */
+  .year-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 560px) {
+    .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  }
+  .mini-month-card {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 8px 9px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .mini-month-card:hover { border-color: #f59e0b; background: #fff; }
+  .mini-month-card.current-m { border-color: #f59e0b; background: #fffbeb; }
+  .mini-m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; gap: 4px; }
+  .mini-m-name { font-size: 13px; font-weight: 700; color: #1e293b; }
+  .mini-m-stat { font-size: 11px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 1px 6px; border-radius: 999px; }
+  .mini-m-sub { font-size: 10.5px; color: #64748b; margin-bottom: 5px; }
+  .mini-days-dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .mini-d-box { aspect-ratio: 1/1; border-radius: 4px; font-size: 8.5px; display: flex; align-items: center; justify-content: center; background: #ffffff; color: #64748b; }
+  .mini-d-box.empty { background: transparent; }
+  .mini-d-box.has-sale { background: #10b981; color: #fff; font-weight: 700; }
+  .mini-d-box.sel-day { outline: 1.5px solid #f59e0b; font-weight: 700; }
+
+  /* การ์ดสรุปประจำวันโทนเข้มแบบภาพตัวอย่าง (เน้นจำนวนชิ้นที่ขายได้เด่นที่สุด) */
+  .dark-summary-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #3f2312 100%);
+    color: #f8fafc;
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+    margin: 0 auto 12px;
+    max-width: 520px;
+  }
+  .dark-sum-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .dark-sum-date {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #cbd5e1;
+  }
+  .dark-sum-date b { color: #fbbf24; font-weight: 700; }
+  .dark-bill-pill {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .dark-hero-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .dark-pieces-sublabel {
+    font-size: 11.5px;
+    color: #94a3b8;
+    margin-bottom: 2px;
+  }
+  .dark-pieces-big {
+    font-size: 32px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.1;
+    letter-spacing: -0.3px;
+  }
+  .dark-rev-box {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.36);
+    border-radius: 14px;
+    padding: 9px 13px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .dark-rev-lbl {
+    font-size: 11px;
+    color: #6ee7b7;
+    font-weight: 500;
+  }
+  .dark-rev-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: #34d399;
+    line-height: 1.2;
+    margin-top: 2px;
+  }
+  .dark-bottom-split {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 11px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .dark-sub-col:last-child {
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    padding-left: 12px;
+  }
+  .dark-sub-title { font-size: 11px; color: #94a3b8; }
+  .dark-sub-val-blue { font-size: 15px; font-weight: 700; color: #38bdf8; margin: 2px 0; }
+  .dark-sub-val-gold { font-size: 15px; font-weight: 700; color: #fbbf24; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dark-sub-note { font-size: 11px; color: #94a3b8; }
+
+  /* การ์ดจัดอันดับขายดี & ประวัติ */
+  .rank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fffdf9;
+    border: 1.5px solid #ead9c5;
+    border-radius: 13px;
+    padding: 8px 11px;
+    margin-bottom: 7px;
+  }
+  .rank-row.top1 { border-color: #f59e0b; background: #fffbeb; }
+  .rank-medal {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #f3e6d6;
+    color: var(--wood-dark);
+    font-weight: 700;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .rank-row.top1 .rank-medal { background: #fef3c7; font-size: 16px; }
+  .rank-bar-bg { height: 5px; background: #efe3d4; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .rank-bar-fill { height: 100%; background: linear-gradient(90deg, #10b981 0%, #22c55e 100%); border-radius: 999px; }
+  .rank-pcs-pill { background: #dcfce7; color: #166534; font-size: 14px; font-weight: 700; padding: 2px 9px; border-radius: 999px; display: inline-block; }
+  .rank-baht-txt { font-size: 11.5px; color: #7c5840; margin-top: 2px; text-align: right; }
+</style>
+<style id="gear-adjust-reset-v8">
+  .top-pill.gear-pill {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+    font-size: 18px;
+    border-radius: 50%;
+    background: rgba(255, 250, 242, 0.16);
+    border: 1.5px solid rgba(255, 232, 200, 0.4);
+  }
+  .top-pill.gear-pill.role-owner {
+    width: auto;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    background: #f59e0b;
+    color: #2b1404;
+    border-color: #fcd34d;
+    font-weight: 700;
+  }
+  .adjust-box {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .adjust-quick-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .reset-danger-card {
+    background: #fff5f5;
+    border: 1.5px solid #fca5a5;
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .reset-opt-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 11px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .reset-opt-item input {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .reset-opt-item.active {
+    border-color: #dc2626;
+    background: #fef2f2;
+  }
+</style>
+<style id="cake-order-auto-bottom-v9">
+  .q-card.out-card {
+    opacity: 0.72;
+    background: #f8f5f0;
+    border-color: #dfd3c3;
+  }
+  .q-card.reorder-card {
+    border: 2px dashed #d97706;
+    background: #fffdf7;
+    cursor: grab;
+  }
+  .q-card.reorder-card.drag-over {
+    border-color: var(--green);
+    background: #f0fdf4;
+    transform: scale(1.01);
+  }
+  .out-divider-row {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 2px;
+    color: #8c6a52;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .out-divider-row::before,
+  .out-divider-row::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #d8c3ab;
+  }
+  .reorder-banner {
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+    border-radius: 14px;
+    padding: 10px 13px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .order-ctrl-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #fef3c7;
+    border-radius: 10px;
+    padding: 6px 8px;
+  }
+  .order-num-pill {
+    background: var(--wood-dark);
+    color: #fde68a;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .order-arrow-group {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .order-arrow-btn {
+    min-width: 34px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1.5px solid #d5bca3;
+    background: #ffffff;
+    color: var(--wood-dark);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+  }
+  .order-arrow-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .order-arrow-btn:not(:disabled):active {
+    transform: scale(0.95);
+    background: #f5e6d3;
+  }
+</style>
 </head>
 <body>
 
@@ -543,18 +1111,18 @@
     </div>
     <div class="top-actions">
       <button class="top-pill" onclick="syncFromServer(false)" title="รีเฟรชสต็อกล่าสุด">🔄 รีเฟรช</button>
-      <button id="roleBtn" class="top-pill role-staff" onclick="openRoleModal()">🧑‍🍳 พนักงาน</button>
+      <button id="roleBtn" class="top-pill gear-pill" onclick="openRoleModal()" title="เข้าตั้งค่าเจ้าของร้านหลังบ้าน (PIN: 0377)">⚙️</button>
     </div>
   </header>
 
   <!-- Desktop Navigation -->
   <nav class="desktop-nav">
     <button class="nav-chip active" id="dnav-cabinet" onclick="switchPage('cabinet')">🍰 ตู้เค้ก &amp; สต็อก</button>
-    <button class="nav-chip" id="dnav-menu" onclick="switchPage('menu')">📋 เมนูแอดมิน &amp; ป้ายประจำวัน</button>
-    <button class="nav-chip" id="dnav-baker" onclick="switchPage('baker')">
+    <button class="nav-chip" id="dnav-menu" onclick="switchPage('menu')">📋 เมนูแอดมิน</button>
+    <button class="nav-chip hidden" id="dnav-baker" onclick="switchPage('baker')">
       👩‍🍳 คิวทำเค้ก / ใกล้หมด <span id="desktopBakerBadge" class="nav-badge hidden">0</span>
     </button>
-    <button class="nav-chip" id="dnav-logs" onclick="switchPage('logs')">📜 ประวัติ &amp; ปิดตู้สิ้นวัน</button>
+    <button class="nav-chip" id="dnav-logs" onclick="switchPage('logs')">📅 ปฏิทิน &amp; ประวัติ</button>
     <button class="nav-chip" id="dnav-settings" onclick="switchPage('settings')">⚙️ จัดการเมนู &amp; ตั้งค่า</button>
   </nav>
 
@@ -569,12 +1137,12 @@
     <button class="dock-btn" id="mnav-menu" onclick="switchPage('menu')">
       <span class="ico">📋</span><span>เมนูแอดมิน</span>
     </button>
-    <button class="dock-btn" id="mnav-baker" onclick="switchPage('baker')">
+    <button class="dock-btn hidden" id="mnav-baker" onclick="switchPage('baker')">
       <span class="ico">👩‍🍳</span><span>คิวอบ</span>
       <span id="mobileBakerBadge" class="dock-badge hidden">0</span>
     </button>
     <button class="dock-btn" id="mnav-logs" onclick="switchPage('logs')">
-      <span class="ico">📜</span><span>ปิดตู้/ประวัติ</span>
+      <span class="ico">📜</span><span>ปฏิทิน/ยอด</span>
     </button>
     <button class="dock-btn" id="mnav-settings" onclick="switchPage('settings')">
       <span class="ico">⚙️</span><span>ตั้งค่า</span>
@@ -709,7 +1277,7 @@
       actorName: 'พนักงาน/แอดมิน',
       menuCopyFormat: 'chat', // chat | post | messenger
       menuHideOut: true,
-      menuShowQty: false,
+      menuShowQty: true,
       menuShowFooter: true,
       logFilter: 'today',    // today | all
       editingCakeId: null,
@@ -812,11 +1380,55 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
     function saveLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         cakes: state.cakes,
-        logs: state.logs.slice(0, 250),
+        logs: state.logs.slice(0, 400),
+        sysLogs: (state.sysLogs || []).slice(0, 200),
         settings: state.settings,
-        viewMode: state.viewMode,
-        role: state.role
+        viewMode: 'quick',
+        role: state.role,
+        menuTemplates: state.menuTemplates,
+        activeTemplateId: state.activeTemplateId,
+        menuHideOut: state.menuHideOut,
+        menuShowQty: state.menuShowQty,
+        menuShowFooter: state.menuShowFooter
       }));
+    }
+
+    function boot() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved) {
+          state.cakes = (saved.cakes && saved.cakes.length) ? saved.cakes.map(normalizeCake) : DEFAULT_CAKES.map(normalizeCake);
+          state.logs = Array.isArray(saved.logs) ? saved.logs : [];
+          state.sysLogs = Array.isArray(saved.sysLogs) ? saved.sysLogs : [];
+          state.settings = Object.assign({}, state.settings, saved.settings || {});
+          state.viewMode = 'quick';
+          if (Array.isArray(saved.menuTemplates) && saved.menuTemplates.length) state.menuTemplates = saved.menuTemplates;
+          if (saved.activeTemplateId) state.activeTemplateId = saved.activeTemplateId;
+          if (typeof saved.menuHideOut === 'boolean') state.menuHideOut = saved.menuHideOut;
+          state.menuShowQty = typeof saved.menuShowQty === 'boolean' ? saved.menuShowQty : true;
+          if (typeof saved.menuShowFooter === 'boolean') state.menuShowFooter = saved.menuShowFooter;
+        } else {
+          state.cakes = DEFAULT_CAKES.map(normalizeCake);
+          state.menuShowQty = true;
+        }
+      } catch (e) {
+        state.cakes = DEFAULT_CAKES.map(normalizeCake);
+        state.menuShowQty = true;
+      }
+
+      // เปิดแอพขึ้นมาให้เป็นโหมด พนักงาน / แอดมิน ทันทีไม่ต้องใส่รหัสผ่าน
+      state.role = 'staff';
+      state.reorderMode = false;
+
+      ensureMenuTemplates();
+      if (!state.settings.gasUrl) state.settings.gasUrl = DEFAULT_GAS_URL;
+      const modeParam = detectModeParam();
+      if (modeParam === 'owner') { setTimeout(openRoleModal, 250); }
+      if (state.page === 'baker') state.page = 'cabinet';
+
+      renderApp();
+      syncFromServer(true);
+      setInterval(() => syncFromServer(true), 25000);
     }
 
     function callBackend(action, payload = {}) {
@@ -826,12 +1438,13 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
           if (action === 'init') r.apiGetInitialData();
           else if (action === 'saveCake') r.apiSaveCakeAndLog(payload.cake, payload.log || null);
           else if (action === 'deleteCake') r.apiDeleteCake(payload.id, payload.log || null);
-          else if (action === 'saveSettings') r.apiSaveSettings(payload.settings);
+          else if (action === 'saveSettings') r.apiSaveSettings(payload.settings, payload.log || null);
           else if (action === 'driveImages') r.apiFetchDriveFolderImages(payload.folder || '');
           else if (action === 'findDriveByName') r.apiFindDriveImagesByCakeName(payload.name || '', payload.rootFolder || '');
           else if (action === 'syncAllDrive') r.apiSyncAllDriveImages();
           else if (action === 'imageBase64') r.apiGetImageBase64(payload.fileId || '');
           else if (action === 'sendClosingReport') r.apiSendLineText(payload.text || '');
+          else if (action === 'resetLogs') r.apiResetLogs(payload.mode || 'past', payload.todayISO || '', payload.targetDate || '', Boolean(payload.includeSystemLogs), Boolean(payload.clearHolds));
           else resolve({ ok: false, error: 'Unknown action' });
           return;
         }
@@ -860,13 +1473,14 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
 
     async function syncFromServer(silent = false) {
       if (!hasBackend()) return;
-      if (silent && document.querySelector('.modal-backdrop.open')) return;
+      if (silent && (document.querySelector('.modal-backdrop.open') || state.reorderMode || window._cakeOrderSaveTimer)) return;
       setSyncIndicator(true, 'กำลังซิงค์ข้อมูลล่าสุด...');
       try {
         const res = await callBackend('init');
         if (res && res.ok) {
           if (res.cakes && res.cakes.length) state.cakes = res.cakes.map(normalizeCake);
           if (Array.isArray(res.logs)) state.logs = res.logs;
+          if (Array.isArray(res.sysLogs)) state.sysLogs = res.sysLogs;
           if (res.settings) {
             state.settings = Object.assign({}, state.settings, res.settings);
             if (!state.settings.gasUrl) state.settings.gasUrl = DEFAULT_GAS_URL;
@@ -895,8 +1509,46 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       }
     }
 
+    const SYSTEM_ACTION_TYPES = ['เพิ่มเมนูใหม่', 'แก้ไขเมนู', 'ลบเมนู', 'อัปเดตคิวอบ', 'บันทึกการตั้งค่าร้าน', 'ซิงค์รูป Drive', 'แก้ไขเทมแพลท'];
+
+    
+
+    
+
+    
+
+    
+
+    function isSystemLogEntry(log) {
+      if (!log) return false;
+      if (log.logCategory === 'system') return true;
+      if (log.logCategory === 'stock') return false;
+      return SYSTEM_ACTION_TYPES.includes(String(log.actionType || '').trim());
+    }
+
+    function getAllStockLogs() {
+      return (state.logs || []).filter(l => !isSystemLogEntry(l));
+    }
+
+    function getAllSystemLogs() {
+      const fromMain = (state.logs || []).filter(l => isSystemLogEntry(l));
+      const fromDedicated = Array.isArray(state.sysLogs) ? state.sysLogs : [];
+      const seen = new Set();
+      const merged = [];
+      [...fromDedicated, ...fromMain].forEach(item => {
+        if (!item) return;
+        const key = item.logId || (item.createdAt + '|' + item.actionType + '|' + item.cakeName);
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push(item);
+        }
+      });
+      return merged;
+    }
+
     function pushLogAndSaveCake(cake, actionType, qty, note = '') {
       const isSale = ['ขายหน้าร้าน', 'ขายทางแชท', 'ขายออกส่ง', 'เดลิเวอรี'].includes(actionType);
+      const isSys = isSystemLogEntry({ actionType });
       const logEntry = {
         logId: 'LOG-' + Date.now(),
         createdAt: nowThaiDateTime(),
@@ -908,9 +1560,15 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
         qty: Number(qty || 0),
         unitPrice: Number(cake.price || 0),
         amount: isSale ? Number(cake.price || 0) * Number(qty || 0) : 0,
-        note: note
+        note: note,
+        logCategory: isSys ? 'system' : 'stock'
       };
-      state.logs.unshift(logEntry);
+      if (isSys) {
+        if (!Array.isArray(state.sysLogs)) state.sysLogs = [];
+        state.sysLogs.unshift(logEntry);
+      } else {
+        state.logs.unshift(logEntry);
+      }
       saveLocal();
       renderApp();
       callBackend('saveCake', { cake, log: logEntry })
@@ -942,42 +1600,73 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
     function updateRolePill() {
       const btn = document.getElementById('roleBtn');
       if (!btn) return;
-      btn.className = 'top-pill ' + (state.role === 'owner' ? 'role-owner' : (state.role === 'baker' ? 'role-baker' : 'role-staff'));
-      btn.textContent = state.role === 'owner' ? '👑 เจ้าของร้าน' : (state.role === 'baker' ? '👩‍🍳 คนทำเค้ก' : '🧑‍🍳 พนักงาน/แอดมิน');
+      if (state.role === 'owner') {
+        btn.className = 'top-pill gear-pill role-owner';
+        btn.innerHTML = '👑 เจ้าของร้าน ⚙️';
+        btn.title = 'กำลังใช้งานโหมดเจ้าของร้าน (แตะเพื่อตั้งค่าหรือออก)';
+      } else {
+        btn.className = 'top-pill gear-pill';
+        btn.innerHTML = '⚙️';
+        btn.title = 'เข้าตั้งค่าเจ้าของร้านหลังบ้าน (PIN: 0377)';
+      }
     }
 
     function openRoleModal() {
-      openActionModal('🔐 สลับผู้ใช้งาน / สิทธิ์', `
+      if (state.role === 'owner') {
+        openActionModal('👑 โหมดเจ้าของร้านหลังบ้าน', `
+          <p style="margin-top:0; font-size:13.5px; color:#533524;">
+            คุณกำลังเข้าสู่ระบบในสิทธิ์ <b>เจ้าของร้าน</b> (สามารถตั้งค่าร้าน, ลบเมนู, ปรับยอดทดลอง และรีเซตข้อมูลย้อนหลังได้)
+          </p>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn btn-primary" onclick="closeActionModal(); switchPage('settings');">⚙️ ไปหน้าตั้งค่าเจ้าของร้าน</button>
+            <button class="btn btn-red" onclick="closeActionModal(); openResetDataModal();">🧹 รีเซตประวัติวันก่อนหน้า / ล้างข้อมูลทดลอง</button>
+            <button class="btn btn-outline" onclick="exitOwnerMode()">🔓 ออกจากโหมดเจ้าของร้าน (กลับเป็นพนักงาน/แอดมิน)</button>
+          </div>
+        `);
+        return;
+      }
+
+      openActionModal('⚙️ เข้าตั้งค่าเจ้าของร้านหลังบ้าน', `
         <p style="margin-top:0; font-size:13px; color:#6b4b36; line-height:1.5;">
-          • <b>พนักงาน / แอดมิน</b> (PIN: <code>${escapeHtml(normalizePin(state.settings.staffPin,'1234'))}</code>) — ตัดสต็อก ติดจอง คัดลอกเมนู ปิดตู้<br>
-          • <b>คนทำเค้ก</b> (PIN: <code>${escapeHtml(normalizePin(state.settings.bakerPin,'2222'))}</code>) — เติมล็อตเค้กใหม่ อัปเดตเวลาพร้อมลงตู้<br>
-          • <b>เจ้าของร้าน</b> (PIN: <code>0377</code>) — สิทธิ์ทั้งหมด + ลบเมนู + ตั้งค่า Drive/LINE
+          ปัจจุบันกำลังใช้งานในโหมด <b>พนักงาน / แอดมิน</b> (ใช้งานได้ทันทีไม่ต้องใส่รหัสผ่าน)<br>
+          หากต้องการเข้าตั้งค่าหลังบ้าน ลบเมนู หรือรีเซตข้อมูลทดลอง กรุณากรอกรหัส <b>PIN เจ้าของร้าน</b>
         </p>
-        <label>กรอกรหัส PIN เพื่อเปลี่ยนบทบาท</label>
-        <input id="switchPinInput" type="password" inputmode="numeric" placeholder="กรอก PIN (0377 / 1234 / 2222)" onkeydown="if(event.key==='Enter') submitRolePin()" />
+        <label>รหัส PIN เจ้าของร้าน</label>
+        <input id="switchPinInput" type="password" inputmode="numeric" placeholder="กรอก PIN เจ้าของร้าน (0377)" onkeydown="if(event.key==='Enter') submitRolePin()" />
         <div style="display:flex; gap:8px; margin-top:12px;">
-          <button class="btn btn-primary" style="flex:1" onclick="submitRolePin()">ยืนยันเปลี่ยนสิทธิ์</button>
+          <button class="btn btn-primary" style="flex:1" onclick="submitRolePin()">🔓 เข้าตั้งค่าเจ้าของร้าน</button>
         </div>
       `);
       setTimeout(() => document.getElementById('switchPinInput')?.focus(), 100);
     }
 
-    function submitRolePin() {
-      const pin = String(document.getElementById('switchPinInput').value || '').trim();
-      const ownerPin = normalizePin(state.settings.ownerPin, '0377');
-      const staffPin = normalizePin(state.settings.staffPin, '1234');
-      const bakerPin = normalizePin(state.settings.bakerPin, '2222');
-
-      if (pin === ownerPin) state.role = 'owner';
-      else if (pin === staffPin) state.role = 'staff';
-      else if (pin === bakerPin) state.role = 'baker';
-      else { showToast('รหัส PIN ไม่ถูกต้องครับ'); return; }
-
+    function exitOwnerMode() {
+      state.role = 'staff';
+      state.reorderMode = false;
       saveLocal();
       closeActionModal();
       renderApp();
-      showToast(`เปลี่ยนเป็นผู้ใช้งาน: ${getRoleLabel(state.role)} ✅`);
+      showToast('กลับสู่โหมดพนักงาน / แอดมินเรียบร้อย ✅');
     }
+
+    function submitRolePin() {
+      const pin = String(document.getElementById('switchPinInput')?.value || '').trim();
+      const ownerPin = normalizePin(state.settings.ownerPin, '0377');
+
+      if (pin === ownerPin) {
+        state.role = 'owner';
+        saveLocal();
+        closeActionModal();
+        switchPage('settings');
+        showToast('เข้าสู่ตั้งค่าเจ้าของร้านหลังบ้านแล้ว 👑');
+      } else {
+        showToast('รหัส PIN เจ้าของร้านไม่ถูกต้องครับ');
+      }
+    }
+
+    
+
+    
 
     // ==========================================
     // การเปลี่ยนหน้า & เรนเดอร์หลัก
@@ -1017,6 +1706,136 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
     // ==========================================
     // PAGE 1: ตู้เค้ก & สต็อก (สลับ 2 มุมมอง: ตู้เค้ก 4 ชั้น / ปุ่มใหญ่ Quick Stock)
     // ==========================================
+    function getSavedCakeOrderIds() {
+      let arr = [];
+      try {
+        const raw = state.settings && state.settings.cakeOrderJson;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) arr = parsed.map(String);
+        }
+      } catch (e) {}
+      const validIds = new Set((state.cakes || []).map(c => String(c.id)));
+      const cleaned = [];
+      arr.forEach(id => {
+        if (validIds.has(id) && !cleaned.includes(id)) cleaned.push(id);
+      });
+      (state.cakes || []).forEach(c => {
+        const id = String(c.id);
+        if (!cleaned.includes(id)) cleaned.push(id);
+      });
+      return cleaned;
+    }
+
+    function getOrderedCakes(pushOutToBottom = true) {
+      const orderIds = getSavedCakeOrderIds();
+      const idxMap = {};
+      orderIds.forEach((id, i) => { idxMap[id] = i; });
+
+      return (state.cakes || []).slice().sort((a, b) => {
+        if (pushOutToBottom) {
+          const ma = getCakeMetrics(a);
+          const mb = getCakeMetrics(b);
+          // 0 = พร้อมขาย, 1 = หมดพร้อมขายแต่ยังติดจอง, 2 = หมดตู้ (0 ชิ้น)
+          const ga = ma.readyQty > 0 ? 0 : (ma.totalStock > 0 ? 1 : 2);
+          const gb = mb.readyQty > 0 ? 0 : (mb.totalStock > 0 ? 1 : 2);
+          if (ga !== gb) return ga - gb;
+        }
+        const ia = idxMap[String(a.id)] ?? 9999;
+        const ib = idxMap[String(b.id)] ?? 9999;
+        return ia - ib;
+      });
+    }
+
+    function commitCakeOrder(orderIds, immediateSync = false) {
+      state.settings.cakeOrderJson = JSON.stringify(orderIds);
+      const mapById = {};
+      (state.cakes || []).forEach(c => { mapById[String(c.id)] = c; });
+      const reordered = [];
+      orderIds.forEach(id => { if (mapById[id]) reordered.push(mapById[id]); });
+      (state.cakes || []).forEach(c => {
+        if (!orderIds.includes(String(c.id))) reordered.push(c);
+      });
+      state.cakes = reordered;
+      saveLocal();
+      renderApp();
+
+      clearTimeout(window._cakeOrderSaveTimer);
+      const pushCloud = () => {
+        window._cakeOrderSaveTimer = null;
+        callBackend('saveSettings', { settings: state.settings }).catch(() => {});
+      };
+      if (immediateSync) pushCloud();
+      else window._cakeOrderSaveTimer = setTimeout(pushCloud, 700);
+    }
+
+    function moveCakeOrder(cakeId, delta) {
+      if (state.role !== 'owner') {
+        showToast('เฉพาะเจ้าของร้านเท่านั้นที่จัดเรียงลำดับเค้กได้');
+        return;
+      }
+      const ids = getSavedCakeOrderIds();
+      const idx = ids.indexOf(String(cakeId));
+      const nextIdx = idx + delta;
+      if (idx < 0 || nextIdx < 0 || nextIdx >= ids.length) return;
+      const tmp = ids[idx];
+      ids[idx] = ids[nextIdx];
+      ids[nextIdx] = tmp;
+      commitCakeOrder(ids, false);
+    }
+
+    function moveCakeOrderTo(fromId, toId) {
+      if (state.role !== 'owner' || !fromId || !toId || fromId === toId) return;
+      const ids = getSavedCakeOrderIds();
+      const fromIdx = ids.indexOf(String(fromId));
+      const toIdx = ids.indexOf(String(toId));
+      if (fromIdx < 0 || toIdx < 0) return;
+      ids.splice(fromIdx, 1);
+      ids.splice(toIdx, 0, String(fromId));
+      commitCakeOrder(ids, false);
+    }
+
+    function toggleReorderMode() {
+      if (state.role !== 'owner') {
+        showToast('กรุณากดปุ่มฟันเฟือง ⚙️ ใส่ PIN เจ้าของร้าน (0377) ก่อนจัดเรียงลำดับครับ');
+        openRoleModal();
+        return;
+      }
+      const next = !Boolean(state.reorderMode);
+      state.reorderMode = next;
+      if (!next && window._cakeOrderSaveTimer) {
+        clearTimeout(window._cakeOrderSaveTimer);
+        window._cakeOrderSaveTimer = null;
+        callBackend('saveSettings', { settings: state.settings }).catch(() => {});
+        showToast('บันทึกลำดับเค้กเรียบร้อยแล้ว ✅');
+      }
+      renderApp();
+    }
+
+    function onCakeDragStart(ev, cakeId) {
+      window._dragCakeId = String(cakeId);
+      if (ev.dataTransfer) {
+        ev.dataTransfer.effectAllowed = 'move';
+        ev.dataTransfer.setData('text/plain', String(cakeId));
+      }
+    }
+    function onCakeDragOver(ev) {
+      ev.preventDefault();
+      if (ev.currentTarget) ev.currentTarget.classList.add('drag-over');
+    }
+    function onCakeDragLeave(ev) {
+      if (ev.currentTarget) ev.currentTarget.classList.remove('drag-over');
+    }
+    function onCakeDrop(ev, targetId) {
+      ev.preventDefault();
+      if (ev.currentTarget) ev.currentTarget.classList.remove('drag-over');
+      const fromId = window._dragCakeId || (ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '');
+      window._dragCakeId = '';
+      if (fromId && targetId && fromId !== targetId) {
+        moveCakeOrderTo(fromId, targetId);
+      }
+    }
+
     function renderCabinetPage() {
       let totalReady = 0, totalHold = 0, warnCount = 0, lowCount = 0;
       state.cakes.forEach(c => {
@@ -1027,18 +1846,20 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
         if (m.isLow) lowCount++;
       });
 
+      const isOwner = state.role === 'owner';
+      const isReorder = isOwner && Boolean(state.reorderMode);
+
       const activeHolds = [];
       state.cakes.forEach(c => {
         (c.holds || []).forEach(h => activeHolds.push({ cake: c, hold: h }));
       });
-      // เรียงให้รายการ "ส่งทันที" ขึ้นบนสุดก่อนเสมอ
       activeHolds.sort((a, b) => {
         const aUrg = (a.hold.holdType === 'instant' || a.hold.channel === 'ส่งทันที') ? 0 : 1;
         const bUrg = (b.hold.holdType === 'instant' || b.hold.channel === 'ส่งทันที') ? 0 : 1;
         return aUrg - bUrg;
       });
 
-      const holdsBanner = activeHolds.length ? `
+      const holdsBanner = (!isReorder && activeHolds.length) ? `
         <div class="panel-card" style="background:#eff6ff; border-color:#93c5fd;">
           <div class="panel-title" style="color:#1e3a8a; margin-bottom:8px;">
             <span>📌 รายการติดจอง / รอส่งในตู้ (${totalHold} ชิ้น · ห้ามหยิบขายหน้าร้าน)</span>
@@ -1074,12 +1895,21 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
         </div>
       ` : '';
 
+      const reorderBanner = isReorder ? `
+        <div class="reorder-banner">
+          <div>
+            <b>👑 โหมดจัดเรียงลำดับเค้ก:</b> กดปุ่ม <b>⬆️ / ⬇️</b> (หรือลากวางบนคอม) เพื่อกำหนดลำดับหลักของร้าน — เมื่อกดเสร็จสิ้น เค้กที่หมดจะย้ายลงด้านล่างให้อัตโนมัติ
+          </div>
+          <button class="btn btn-green btn-sm" onclick="toggleReorderMode()">✅ เสร็จสิ้น &amp; บันทึกลำดับ</button>
+        </div>
+      ` : '';
+
       document.getElementById('mainPage').innerHTML = `
         <div class="kpi-strip">
           <div class="kpi-box"><div class="kpi-label">พร้อมขายตอนนี้</div><div class="kpi-val green">${totalReady} ชิ้น</div></div>
           <div class="kpi-box"><div class="kpi-label">ติดจอง / รอส่ง</div><div class="kpi-val" style="color:var(--blue)">${totalHold} ชิ้น</div></div>
-          <div class="kpi-box" onclick="switchPage('baker')" style="cursor:pointer"><div class="kpi-label">ใกล้หมด / หมดตู้</div><div class="kpi-val amber">${lowCount} เมนู</div></div>
-          <div class="kpi-box" onclick="switchPage('baker')" style="cursor:pointer"><div class="kpi-label">วันสุดท้าย / ครบกำหนด</div><div class="kpi-val red">${warnCount} เมนู</div></div>
+          <div class="kpi-box"><div class="kpi-label">ใกล้หมด / หมดตู้</div><div class="kpi-val amber">${lowCount} เมนู</div></div>
+          <div class="kpi-box"><div class="kpi-label">วันสุดท้าย / ครบกำหนด</div><div class="kpi-val red">${warnCount} เมนู</div></div>
         </div>
 
         <div class="toolbar">
@@ -1087,28 +1917,60 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
             <span>🍰 รายการเค้กในตู้ (${state.cakes.length} เมนู)</span>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${isOwner ? `<button class="btn ${isReorder ? 'btn-amber' : 'btn-outline'} btn-sm" onclick="toggleReorderMode()">${isReorder ? '✅ เสร็จสิ้นจัดเรียง' : '↕️ จัดเรียงลำดับเค้ก'}</button>` : ''}
             <button class="btn btn-green btn-sm" onclick="quickCopyAdminMenuNow()">📋 ก๊อปเมนูพร้อมขายทันที</button>
             <button class="btn btn-primary btn-sm" onclick="openCakeFormModal(null)">➕ เพิ่มเมนูเค้ก</button>
           </div>
         </div>
 
+        ${reorderBanner}
         ${holdsBanner}
         ${renderQuickStockHtml()}
       `;
     }
 
-    
-
     function renderQuickStockHtml() {
       if (!state.cakes.length) return '<div class="panel-card" style="text-align:center;">ยังไม่มีเมนูเค้กในระบบ</div>';
-      return `<div class="quick-grid">${state.cakes.map(c => {
+
+      const isReorder = state.role === 'owner' && Boolean(state.reorderMode);
+      // โหมดปกติ: ดันเค้กที่หมดไปอยู่ข้างล่างอัตโนมัติ | โหมดจัดเรียงเจ้าของร้าน: แสดงตามลำดับหลักทั้งหมดเพื่อเลื่อนตำแหน่งได้สะดวก
+      const ordered = getOrderedCakes(!isReorder);
+      const hasReady = ordered.some(c => getCakeMetrics(c).readyQty > 0);
+      let insertedOutDivider = false;
+
+      const cardsHtml = ordered.map((c, idx) => {
         const m = getCakeMetrics(c);
+        const isOut = m.readyQty <= 0;
         const img = (c.images && c.images[0]) || makeCakeSvg('#fff5ea', '#d49a6a', '#fff', '#e63946', '🍰');
         const freshClass = m.freshness === 'expired' ? 'b-exp' : (m.freshness === 'warning' ? 'b-warn' : (m.freshness === 'fresh' ? 'b-fresh' : 'b-out'));
-        const borderClass = m.freshness === 'expired' ? 'exp-border' : (m.freshness === 'warning' ? 'warn-border' : '');
+        const borderClass = isReorder
+          ? 'reorder-card'
+          : (isOut ? 'out-card' : (m.freshness === 'expired' ? 'exp-border' : (m.freshness === 'warning' ? 'warn-border' : '')));
+
+        let dividerHtml = '';
+        if (!isReorder && hasReady && isOut && !insertedOutDivider) {
+          insertedOutDivider = true;
+          dividerHtml = `<div class="out-divider-row"><span>เค้กที่หมดชั่วคราว (ย้ายลงด้านล่างอัตโนมัติ)</span></div>`;
+        }
+
+        const dragAttrs = isReorder
+          ? `draggable="true" ondragstart="onCakeDragStart(event, '${c.id}')" ondragover="onCakeDragOver(event)" ondragleave="onCakeDragLeave(event)" ondrop="onCakeDrop(event, '${c.id}')"`
+          : '';
+
+        const reorderControlsHtml = isReorder ? `
+          <div class="order-ctrl-bar">
+            <span class="order-num-pill">ลำดับ #${idx + 1}</span>
+            <div class="order-arrow-group">
+              <button type="button" class="order-arrow-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveCakeOrder('${c.id}', -1)" title="เลื่อนขึ้น">⬆️ ขึ้น</button>
+              <button type="button" class="order-arrow-btn" ${idx === ordered.length - 1 ? 'disabled' : ''} onclick="moveCakeOrder('${c.id}', 1)" title="เลื่อนลง">⬇️ ลง</button>
+            </div>
+          </div>
+        ` : '';
 
         return `
-          <div class="q-card ${borderClass}">
+          ${dividerHtml}
+          <div class="q-card ${borderClass}" ${dragAttrs}>
+            ${reorderControlsHtml}
             <div class="q-top">
               <img class="q-img" src="${img}" alt="${escapeHtml(c.name)}" onclick="openCakeControlModal('${c.id}')" />
               <div class="q-info">
@@ -1118,7 +1980,6 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
                 </div>
                 <div class="q-badges">
                   <span class="badge ${freshClass}">${m.freshnessLabel}</span>
-                  ${c.bakerStatus === 'กำลังทำ' ? `<span class="badge b-baker">🔥 ${escapeHtml(c.bakerEta || 'กำลังอบเพิ่ม')}</span>` : ''}
                 </div>
               </div>
             </div>
@@ -1137,8 +1998,14 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
             </div>
           </div>
         `;
-      }).join('')}</div>`;
+      }).join('');
+
+      return `<div class="quick-grid">${cardsHtml}</div>`;
     }
+
+    
+
+    
 
     // ==========================================
     // MODAL ควบคุมเค้กรายชิ้น (ดูรูปจริง / FIFO Lots / ตัด / จอง / เติม / การ์ดเค้ก)
@@ -1189,7 +2056,6 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
 
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
           <span class="badge ${m.freshness==='expired'?'b-exp':(m.freshness==='warning'?'b-warn':(m.freshness==='fresh'?'b-fresh':'b-out'))}">${m.freshnessLabel}</span>
-          ${cake.bakerStatus === 'กำลังทำ' ? `<span class="badge b-baker">🔥 ${escapeHtml(cake.bakerEta || 'กำลังอบเพิ่ม')}</span>` : ''}
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:12px;">
@@ -1205,8 +2071,8 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
         ${holdsHtml}
 
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
-          <button class="btn btn-outline btn-sm" style="flex:1" onclick="copySingleCakeInfo('${cake.id}')">📋 ก๊อปส่งลูกค้า</button>
-          <button class="btn btn-dark btn-sm" style="flex:1" onclick="generateSingleCakeCard('${cake.id}')">🖼️ การ์ดเค้ก PNG</button>
+          <button class="btn btn-outline btn-sm" style="flex:1" onclick="copySingleCakeInfo('${cake.id}')">📋 ก๊อปข้อความส่งลูกค้า</button>
+          <button class="btn btn-outline btn-sm" onclick="openAdjustStockModal('${cake.id}')">🧪 ปรับยอด (+/- ไม่นับขาย)</button>
           <button class="btn btn-outline btn-sm" onclick="openCakeFormModal('${cake.id}')">✏️ แก้ไข</button>
         </div>
       `);
@@ -1242,14 +2108,15 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
           <button type="button" class="reason-btn" onclick="pickCutReason(this, 'ขายทางแชท')">💬 ขายทางแชท</button>
           <button type="button" class="reason-btn" onclick="pickCutReason(this, 'เดลิเวอรี')">🛵 แอปเดลิเวอรี</button>
           <button type="button" class="reason-btn waste" onclick="pickCutReason(this, 'หมดอายุ/ทิ้ง')">🗑️ หมดอายุ / ทิ้ง</button>
-          <button type="button" class="reason-btn waste" style="grid-column:1/-1" onclick="pickCutReason(this, 'เสียหาย/แจกชิม')">⚠️ เสียหาย / แจกชิม / ใช้ภายใน</button>
+          <button type="button" class="reason-btn waste" onclick="pickCutReason(this, 'เสียหาย/แจกชิม')">⚠️ เสียหาย / แจกชิม</button>
+          <button type="button" class="reason-btn" onclick="pickCutReason(this, 'ปรับลดไม่นับขาย')" style="border-style:dashed;">🧪 ทดลอง / ไม่นับขาย</button>
         </div>
 
         <label>หมายเหตุเพิ่มเติม (ไม่บังคับ)</label>
-        <input id="cutNoteInput" placeholder="เช่น LINE MAN, ลดราคาวันสุดท้าย, ตกแตก" />
+        <input id="cutNoteInput" placeholder="เช่น LINE MAN, ลดราคาวันสุดท้าย, ทดลองระบบ" />
 
         <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="confirmCutStock('${cake.id}')">
-          ✅ ยืนยันตัดสต็อก (ระบบตัดล็อตเก่า FIFO อัตโนมัติ)
+          ✅ ยืนยันตัดสต็อก
         </button>
       `);
     }
@@ -1273,10 +2140,102 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       const note = (document.getElementById('cutNoteInput')?.value || '').trim();
 
       deductLotsFIFO(cake, qty);
+      if (reason === 'ปรับลดไม่นับขาย') {
+        saveLocal();
+        renderApp();
+        callBackend('saveCake', { cake, log: null }).catch(() => {});
+        closeActionModal();
+        showToast(`ปรับลด "${cake.name}" ${qty} ชิ้นแล้ว (ไม่บันทึกเป็นยอดขาย) 🧪`);
+        return;
+      }
+
       pushLogAndSaveCake(cake, reason, qty, note);
       closeActionModal();
       showToast(`ตัด "${cake.name}" ${qty} ชิ้น (${reason}) แล้ว ✅`);
     }
+
+    function openAdjustStockModal(cakeId) {
+      const cake = state.cakes.find(c => c.id === cakeId);
+      if (!cake) return;
+      const m = getCakeMetrics(cake);
+      window._adjTargetQty = m.totalStock;
+
+      openActionModal(`🧪 ปรับเพิ่ม/ลดเค้ก (ไม่นับเป็นยอดขาย): ${cake.name}`, `
+        <div style="background:#eff6ff; border:1px solid #93c5fd; color:#1e3a8a; border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.45; margin-bottom:12px;">
+          ℹ️ <b>โหมดปรับจำนวนโดยตรง / ทดลองใช้งาน:</b> สามารถเพิ่มหรือลดจำนวนเค้กในตู้ได้อิสระ <b>โดยไม่บันทึกเป็นยอดขายเค้ก ไม่นับชิ้นขาย และไม่ส่งแจ้งเตือนเข้า LINE</b>
+        </div>
+
+        <div class="adjust-box">
+          <div style="font-size:12.5px; color:#64748b;">จำนวนเค้กในตู้รวมปัจจุบัน: <b>${m.totalStock} ชิ้น</b> (ติดจอง ${m.holdQty} ชิ้น)</div>
+          <div style="margin-top:8px; display:flex; align-items:center; justify-content:center; gap:10px;">
+            <label style="margin:0; font-size:14px;">ตั้งจำนวนใหม่เป็น:</label>
+            <input id="adjQtyInput" type="number" min="0" value="${m.totalStock}" style="width:92px; text-align:center; font-size:20px; font-weight:700;" />
+            <span style="font-size:14px; font-weight:600;">ชิ้น</span>
+          </div>
+          <div class="adjust-quick-row">
+            <button type="button" class="btn btn-outline btn-sm" onclick="bumpAdjustQty(-5)">−5</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="bumpAdjustQty(-1)">−1</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="bumpAdjustQty(1)">+1</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="bumpAdjustQty(5)">+5</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('adjQtyInput').value=0">ตั้งเป็น 0</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;" onclick="confirmAdjustStock('${cake.id}')">
+          💾 บันทึกจำนวนเค้ก (ไม่บันทึกเป็นยอดขาย)
+        </button>
+      `);
+    }
+
+    function bumpAdjustQty(delta) {
+      const inp = document.getElementById('adjQtyInput');
+      if (!inp) return;
+      const cur = Math.max(0, Number(inp.value || 0));
+      inp.value = Math.max(0, cur + delta);
+    }
+
+    function confirmAdjustStock(cakeId) {
+      const cake = state.cakes.find(c => c.id === cakeId);
+      if (!cake) return;
+      const target = Math.max(0, Math.floor(Number(document.getElementById('adjQtyInput')?.value || 0)));
+      const current = getCakeMetrics(cake).totalStock;
+      const diff = target - current;
+
+      if (diff === 0) {
+        closeActionModal();
+        showToast('จำนวนเค้กเท่าเดิมครับ');
+        return;
+      }
+
+      if (diff < 0) {
+        deductLotsFIFO(cake, Math.abs(diff));
+      } else {
+        const today = todayISO();
+        const sameLot = (cake.lots || []).find(l => l.bakedDate === today);
+        if (sameLot) {
+          sameLot.qty = Number(sameLot.qty || 0) + diff;
+        } else {
+          cake.lots.push({ lotId: 'LOT-' + Date.now(), qty: diff, bakedDate: today, sellDate: today });
+        }
+        cake.lots.sort((a, b) => String(a.bakedDate || '').localeCompare(String(b.bakedDate || '')));
+        cake.stock = cake.lots.reduce((s, l) => s + Number(l.qty || 0), 0);
+        cake.bakedDate = cake.lots[0].bakedDate;
+        cake.sellDate = cake.lots[0].sellDate;
+      }
+
+      // บันทึกเฉพาะยอดสต็อกลง localStorage และ Google Sheets (log: null เพื่อไม่นับเป็นยอดขายและไม่แจ้ง LINE)
+      saveLocal();
+      renderApp();
+      callBackend('saveCake', { cake, log: null }).catch(() => {});
+      closeActionModal();
+      showToast(`ปรับจำนวน "${cake.name}" เป็น ${target} ชิ้นแล้ว (ไม่นับเป็นยอดขาย) 🧪`);
+    }
+
+    
+
+    
+
+    
 
     // ==========================================
     // ติดจอง Hold / ส่งมอบ / ยกเลิกจอง (Point 1)
@@ -1640,9 +2599,6 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
             <input id="lotNote" placeholder="อบรอบใหม่" />
           </div>
         </div>
-        <label class="check-pill" style="margin-top:10px;">
-          <input type="checkbox" id="lotResetBaker" checked /> เคลียร์สถานะ "กำลังทำ" เป็นพร้อมขายปกติ
-        </label>
         <button class="btn btn-green" style="width:100%; margin-top:12px;" onclick="confirmRestockLot('${cake.id}')">
           ✅ บันทึกเติมล็อตเข้าตู้ (แยกจากล็อตเก่าอัตโนมัติ)
         </button>
@@ -1684,32 +2640,277 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
     // ==========================================
     // PAGE 2: เมนูแอดมินคัดลอกส่งลูกค้า + ป้ายเมนูประจำวัน PNG (Point 1)
     // ==========================================
-    function buildAdminMenuText() {
-      const shop = state.settings.shopName || '037Cafe & Studio';
-      const fmt = state.menuCopyFormat;
-      const isMsg = fmt === 'messenger';
-      const items = state.cakes.map(c => ({ cake: c, m: getCakeMetrics(c) }))
-        .filter(x => !state.menuHideOut || x.m.readyQty > 0);
-
-      const header = fmt === 'post'
-        ? `${isMsg ? '★' : '🍰'} อัปเดตตู้เค้กพร้อมส่ง! ${shop}\n${isMsg ? '✦' : '🕒'} อัปเดตเวลา ${nowTimeShort()} น. (${formatShortThaiDate(todayISO())})\n--------------------`
-        : `${isMsg ? '★' : '🍰'} เมนูเค้กพร้อมขายตอนนี้ — ${shop}\n--------------------`;
-
-      const lines = items.length ? items.map(({ cake, m }) => {
-        const outTag = m.readyQty <= 0 ? ' (หมดแล้ว)' : (state.menuShowQty ? ` (เหลือ ${m.readyQty} ชิ้น)` : '');
-        const bakerTag = (m.readyQty <= 0 && cake.bakerStatus === 'กำลังทำ' && cake.bakerEta) ? ` [${cake.bakerEta}]` : '';
-        return `${isMsg ? '•' : '▫'} ${cake.name} — ${cake.price} บาท${outTag}${bakerTag}`;
-      }).join('\n') : 'ตอนนี้เค้กในตู้หมดชั่วคราว กำลังอบเพิ่มนะคะ';
-
-      const footerRaw = state.menuShowFooter && state.settings.menuFooterText
-        ? `\n--------------------\n${state.settings.menuFooterText}`
-        : '';
-
-      let full = `${header}\n${lines}${footerRaw}`;
-      if (isMsg) {
-        full = full.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/\uFE0F/g, '');
+    const DEFAULT_MENU_TEMPLATES = [
+      {
+        id: 'TPL-CHAT',
+        name: '💬 ส่งแชทมาตรฐาน',
+        body: '🍰 เมนูเค้กพร้อมขายตอนนี้ — {ชื่อร้าน}\n--------------------\n{รายการเค้ก}\n--------------------\n🛵 ค่าส่งทั่ว มมส 10 บาท\n💬 ทักแชทสั่งจองเค้กได้เลยนะคะ'
+      },
+      {
+        id: 'TPL-UPDATE',
+        name: '🕒 แจ้งเวลาอัปเดตตู้',
+        body: '🍰 อัปเดตตู้เค้กพร้อมส่ง! {ชื่อร้าน}\n🕒 อัปเดตเวลา {เวลา} น. ({วันที่})\n--------------------\n{รายการเค้ก}\n--------------------\n🛵 จัดส่งทั่ว มมส 10 บาท / รับที่ร้านฟรี\n💬 สั่งจองทักแชทได้เลยนะคะ'
+      },
+      {
+        id: 'TPL-SHORT',
+        name: '⚡ สั้นกระชับ',
+        body: '🍰 เค้กพร้อมส่งวันนี้ ({ชื่อร้าน})\n{รายการเค้ก}\nสั่งจองทักแชทได้เลยค่า 💬'
       }
-      return full;
+    ];
+
+    function ensureMenuTemplates() {
+      if (!Array.isArray(state.menuTemplates) || !state.menuTemplates.length) {
+        if (state.settings && state.settings.menuTemplatesJson) {
+          try {
+            const parsed = JSON.parse(state.settings.menuTemplatesJson);
+            if (Array.isArray(parsed) && parsed.length) state.menuTemplates = parsed;
+          } catch (e) {}
+        }
+      }
+      if (!Array.isArray(state.menuTemplates) || !state.menuTemplates.length) {
+        state.menuTemplates = JSON.parse(JSON.stringify(DEFAULT_MENU_TEMPLATES));
+      }
+      if (!state.activeTemplateId || !state.menuTemplates.some(t => t.id === state.activeTemplateId)) {
+        state.activeTemplateId = state.menuTemplates[0].id;
+      }
+    }
+
+    function persistMenuTemplates(syncCloud = true) {
+      ensureMenuTemplates();
+      state.settings.menuTemplatesJson = JSON.stringify(state.menuTemplates);
+      saveLocal();
+      if (syncCloud) {
+        callBackend('saveSettings', { settings: state.settings }).catch(() => {});
+      }
+    }
+
+    function getActiveMenuTemplate() {
+      ensureMenuTemplates();
+      return state.menuTemplates.find(t => t.id === state.activeTemplateId) || state.menuTemplates[0];
+    }
+
+    function buildCakeItemsBlock() {
+      const items = getOrderedCakes(true).map(c => ({ cake: c, m: getCakeMetrics(c) }))
+        .filter(x => !state.menuHideOut || x.m.readyQty > 0);
+      if (!items.length) return 'ตอนนี้เค้กในตู้หมดชั่วคราว กำลังอบเพิ่มนะคะ';
+
+      return items.map(({ cake, m }) => {
+        const qtyTag = m.readyQty <= 0
+          ? ' (หมดแล้ว)'
+          : (state.menuShowQty ? ` (เหลือ ${m.readyQty} ชิ้น)` : '');
+        return `▫ ${cake.name} — ${cake.price} บาท${qtyTag}`;
+      }).join('\n');
+    }
+
+    function buildAdminMenuText() {
+      const tpl = getActiveMenuTemplate();
+      const shop = state.settings.shopName || '037Cafe & Studio';
+      const itemsBlock = buildCakeItemsBlock();
+      let rawBody = String(tpl.body || '{รายการเค้ก}');
+
+      if (!state.menuShowFooter && rawBody.includes('{รายการเค้ก}')) {
+        const idx = rawBody.indexOf('{รายการเค้ก}');
+        rawBody = rawBody.slice(0, idx + '{รายการเค้ก}'.length).trim();
+      }
+
+      let rendered = rawBody
+        .replace(/\{รายการเค้ก\}/g, itemsBlock)
+        .replace(/\{ชื่อร้าน\}/g, shop)
+        .replace(/\{เวลา\}/g, nowTimeShort())
+        .replace(/\{วันที่\}/g, formatShortThaiDate(todayISO()));
+
+      if (state.menuShowFooter && !String(tpl.body || '').includes('{รายการเค้ก}') && state.settings.menuFooterText) {
+        rendered += `\n--------------------\n${state.settings.menuFooterText}`;
+      }
+      return rendered;
+    }
+
+    function selectMenuTemplate(tplId) {
+      state.activeTemplateId = tplId;
+      saveLocal();
+      renderAdminMenuPage();
+    }
+
+    function convertEditedTextToTemplateBody(editedText) {
+      const text = String(editedText || '').trim();
+      if (!text) return '{รายการเค้ก}';
+      if (text.includes('{รายการเค้ก}')) return text;
+
+      const lines = text.split(/\r?\n/);
+      let firstItem = -1, lastItem = -1;
+      lines.forEach((ln, idx) => {
+        if (/^\s*(?:▫|-|•|\*)\s+.+\d+\s*บาท/.test(ln)) {
+          if (firstItem === -1) firstItem = idx;
+          lastItem = idx;
+        }
+      });
+
+      if (firstItem !== -1 && lastItem >= firstItem) {
+        const before = lines.slice(0, firstItem);
+        const after = lines.slice(lastItem + 1);
+        return [...before, '{รายการเค้ก}', ...after].join('\n');
+      }
+      return text;
+    }
+
+    function openTemplateEditorModal(mode) {
+      ensureMenuTemplates();
+      const isNew = mode === 'new';
+      const currentTpl = getActiveMenuTemplate();
+      const currentBoxText = document.getElementById('adminMenuTextarea')?.value;
+
+      const initialName = isNew ? '' : currentTpl.name;
+      const initialBody = (mode === 'fromBox' && currentBoxText)
+        ? convertEditedTextToTemplateBody(currentBoxText)
+        : (isNew ? '🍰 เมนูเค้กพร้อมส่ง — {ชื่อร้าน}\n--------------------\n{รายการเค้ก}\n--------------------\n💬 ทักแชทสั่งจองได้เลยนะคะ' : currentTpl.body);
+
+      openActionModal(isNew || mode === 'fromBox' ? '➕ บันทึกเป็นเทมแพลทใหม่' : `✏️ แก้ไขเทมแพลท: ${currentTpl.name}`, `
+        <div class="form-grid">
+          <div class="form-full">
+            <label>ชื่อเทมแพลท *</label>
+            <input id="tplNameInput" value="${escapeHtml(initialName)}" placeholder="เช่น ส่งแชทลูกค้า, โปรวันศุกร์, สั้นกระชับ" />
+          </div>
+          <div class="form-full">
+            <label>รูปแบบข้อความ (แตะปุ่มด้านล่างเพื่อแทรกตัวแปรอัตโนมัติ)</label>
+            <div class="var-chips">
+              <button type="button" class="var-chip" onclick="insertTemplateVar('{รายการเค้ก}')">+ {รายการเค้ก}</button>
+              <button type="button" class="var-chip" onclick="insertTemplateVar('{ชื่อร้าน}')">+ {ชื่อร้าน}</button>
+              <button type="button" class="var-chip" onclick="insertTemplateVar('{เวลา}')">+ {เวลา}</button>
+              <button type="button" class="var-chip" onclick="insertTemplateVar('{วันที่}')">+ {วันที่}</button>
+            </div>
+            <textarea id="tplBodyInput" rows="9" style="line-height:1.55;">${escapeHtml(initialBody)}</textarea>
+            <div style="font-size:11.5px; color:#6b4b36; margin-top:4px;">
+              * ตัวแปร <b>{รายการเค้ก}</b> จะดึงรายชื่อเค้ก ราคา และจำนวนคงเหลือล่าสุดในตู้มาแทนที่ให้อัตโนมัติทุกครั้งครับ
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          ${(!isNew && mode !== 'fromBox') ? `<button type="button" class="btn btn-outline" style="flex:1" onclick="saveTemplateForm(true)">➕ บันทึกเป็นเทมแพลทใหม่</button>` : ''}
+          <button type="button" class="btn btn-primary" style="flex:1" onclick="saveTemplateForm(${isNew || mode === 'fromBox' ? 'true' : 'false'})">
+            💾 ${isNew || mode === 'fromBox' ? 'บันทึกเทมแพลทใหม่' : 'บันทึกทับเทมแพลทนี้'}
+          </button>
+        </div>
+      `);
+    }
+
+    function insertTemplateVar(tag) {
+      const ta = document.getElementById('tplBodyInput');
+      if (!ta) return;
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      ta.value = ta.value.slice(0, start) + tag + ta.value.slice(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + tag.length;
+    }
+
+    function saveTemplateForm(asNew) {
+      const name = (document.getElementById('tplNameInput')?.value || '').trim();
+      const body = (document.getElementById('tplBodyInput')?.value || '').trim();
+      if (!name || !body) {
+        showToast('กรุณากรอกชื่อเทมแพลทและข้อความครับ');
+        return;
+      }
+      ensureMenuTemplates();
+      if (asNew) {
+        const newId = 'TPL-' + Date.now();
+        state.menuTemplates.push({ id: newId, name, body });
+        state.activeTemplateId = newId;
+      } else {
+        const cur = getActiveMenuTemplate();
+        cur.name = name;
+        cur.body = body;
+      }
+      persistMenuTemplates(true);
+      closeActionModal();
+      renderAdminMenuPage();
+      showToast(`บันทึกเทมแพลท "${name}" เรียบร้อยแล้ว ✅`);
+    }
+
+    function deleteCurrentMenuTemplate() {
+      ensureMenuTemplates();
+      if (state.menuTemplates.length <= 1) {
+        showToast('ต้องเหลือเทมแพลทอย่างน้อย 1 รูปแบบครับ');
+        return;
+      }
+      const cur = getActiveMenuTemplate();
+      if (!confirm(`ยืนยันลบเทมแพลท "${cur.name}"?`)) return;
+      state.menuTemplates = state.menuTemplates.filter(t => t.id !== cur.id);
+      state.activeTemplateId = state.menuTemplates[0].id;
+      persistMenuTemplates(true);
+      renderAdminMenuPage();
+      showToast(`ลบเทมแพลท "${cur.name}" แล้ว`);
+    }
+
+    function renderAdminMenuPage() {
+      ensureMenuTemplates();
+      const activeTpl = getActiveMenuTemplate();
+      const preview = buildAdminMenuText();
+      const readyCakes = state.cakes.filter(c => getCakeMetrics(c).readyQty > 0);
+
+      const tplPillsHtml = state.menuTemplates.map(t => `
+        <button type="button" class="tpl-pill ${t.id === activeTpl.id ? 'active' : ''}" onclick="selectMenuTemplate('${t.id}')">
+          ${escapeHtml(t.name)}
+        </button>
+      `).join('');
+
+      document.getElementById('mainPage').innerHTML = `
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>📋 คัดลอกเมนูเค้กพร้อมขายสำหรับแอดมิน</span>
+            <span class="badge b-fresh">พร้อมขาย ${readyCakes.length} เมนู</span>
+          </div>
+
+          <div class="tpl-bar">
+            ${tplPillsHtml}
+            <button type="button" class="tpl-add-pill" onclick="openTemplateEditorModal('new')">➕ เพิ่มเทมแพลท</button>
+          </div>
+
+          <div class="tpl-manage-row">
+            <span>เทมแพลทที่เลือก: <b>${escapeHtml(activeTpl.name)}</b></span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openTemplateEditorModal('edit')">✏️ แก้ไขเทมแพลท</button>
+              ${state.menuTemplates.length > 1 ? `<button type="button" class="btn btn-red btn-sm" onclick="deleteCurrentMenuTemplate()">🗑️ ลบ</button>` : ''}
+            </div>
+          </div>
+
+          <div class="check-row">
+            <label class="check-pill"><input type="checkbox" ${state.menuHideOut?'checked':''} onchange="state.menuHideOut=this.checked; saveLocal(); renderAdminMenuPage()" /> ซ่อนเมนูที่หมด</label>
+            <label class="check-pill"><input type="checkbox" ${state.menuShowQty?'checked':''} onchange="state.menuShowQty=this.checked; saveLocal(); renderAdminMenuPage()" /> แสดงจำนวนคงเหลือ</label>
+            <label class="check-pill"><input type="checkbox" ${state.menuShowFooter?'checked':''} onchange="state.menuShowFooter=this.checked; saveLocal(); renderAdminMenuPage()" /> ใส่ข้อความปิดท้าย</label>
+          </div>
+
+          <textarea id="adminMenuTextarea" rows="10" style="background:#fffaf2; line-height:1.55;" placeholder="พิมพ์หรือแก้ไขข้อความตรงนี้ก่อนคัดลอกได้เลย">${escapeHtml(preview)}</textarea>
+          <div style="font-size:11.5px; color:#7c5840; margin-top:4px;">
+            💡 สามารถพิมพ์แก้ไขข้อความในช่องด้านบนได้เองโดยตรงก่อนกดคัดลอก หรือกดปุ่มบันทึกเก็บไว้เป็นเทมแพลทใหม่ได้ทันที
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn btn-green" style="flex:1.3" onclick="copyTextReliable(document.getElementById('adminMenuTextarea').value); showToast('คัดลอกข้อความเมนูเรียบร้อยแล้ว! วางส่งแชทลูกค้าได้เลย 📋')">📋 คัดลอกข้อความเมนู</button>
+            <button class="btn btn-outline" style="flex:1" onclick="openTemplateEditorModal('fromBox')">💾 บันทึกข้อความนี้เป็นเทมแพลท</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title"><span>🍰 คัดลอกข้อความรายตัว</span></div>
+          ${getOrderedCakes(true).map(c => {
+            const m = getCakeMetrics(c);
+            return `
+              <div class="list-row">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <img src="${(c.images && c.images[0]) || ''}" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid var(--border);" />
+                  <div>
+                    <b>${escapeHtml(c.name)}</b> · <b style="color:var(--accent)">${c.price}฿</b>
+                    <div style="font-size:12px; color:#6b4b36;">พร้อมขาย ${m.readyQty} ชิ้น ${m.holdQty>0?`· ติดจอง ${m.holdQty}`:''}</div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-outline btn-sm" onclick="copySingleCakeInfo('${c.id}')">📋 ก๊อปข้อความ</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
     }
 
     function quickCopyAdminMenuNow() {
@@ -1728,242 +2929,17 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       showToast(`คัดลอกรายละเอียด "${c.name}" แล้ว 📋`);
     }
 
-    function renderAdminMenuPage() {
-      const preview = buildAdminMenuText();
-      const readyCakes = state.cakes.filter(c => getCakeMetrics(c).readyQty > 0);
+    
 
-      document.getElementById('mainPage').innerHTML = `
-        <div class="panel-card">
-          <div class="panel-title">
-            <span>📋 คัดลอกเมนูเค้กพร้อมขายสำหรับแอดมิน</span>
-            <span class="badge b-fresh">พร้อมขาย ${readyCakes.length} เมนู</span>
-          </div>
+    
 
-          <div class="seg-toggle" style="margin-bottom:10px; width:100%; display:grid; grid-template-columns:repeat(3,1fr);">
-            <button class="seg-btn ${state.menuCopyFormat==='chat'?'active':''}" onclick="state.menuCopyFormat='chat'; renderAdminMenuPage()">💬 ส่งแชท LINE</button>
-            <button class="seg-btn ${state.menuCopyFormat==='messenger'?'active':''}" onclick="state.menuCopyFormat='messenger'; renderAdminMenuPage()">💙 ส่ง Messenger</button>
-            <button class="seg-btn ${state.menuCopyFormat==='post'?'active':''}" onclick="state.menuCopyFormat='post'; renderAdminMenuPage()">📢 โพสต์เพจ/OA</button>
-          </div>
+    
 
-          <div class="check-row">
-            <label class="check-pill"><input type="checkbox" ${state.menuHideOut?'checked':''} onchange="state.menuHideOut=this.checked; renderAdminMenuPage()" /> ซ่อนเมนูที่หมด</label>
-            <label class="check-pill"><input type="checkbox" ${state.menuShowQty?'checked':''} onchange="state.menuShowQty=this.checked; renderAdminMenuPage()" /> แสดงจำนวนคงเหลือ</label>
-            <label class="check-pill"><input type="checkbox" ${state.menuShowFooter?'checked':''} onchange="state.menuShowFooter=this.checked; renderAdminMenuPage()" /> ใส่ข้อความปิดท้าย</label>
-          </div>
+    
 
-          <textarea id="adminMenuTextarea" rows="10" style="background:#fffaf2; line-height:1.55;">${escapeHtml(preview)}</textarea>
+    
 
-          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-            <button class="btn btn-green" style="flex:1" onclick="copyTextReliable(document.getElementById('adminMenuTextarea').value); showToast('คัดลอกเมนูเรียบร้อยแล้ว! วางส่งแชทลูกค้าได้เลย 📋')">📋 คัดลอกข้อความเมนู</button>
-            <button class="btn btn-primary" style="flex:1" onclick="generateDailyMenuPoster()">🖼️ สร้างรูปป้ายเมนูประจำวัน (PNG)</button>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <div class="panel-title"><span>🍰 คัดลอก / สร้างการ์ดรายตัว</span></div>
-          ${state.cakes.map(c => {
-            const m = getCakeMetrics(c);
-            return `
-              <div class="list-row">
-                <div style="display:flex; align-items:center; gap:10px;">
-                  <img src="${(c.images && c.images[0]) || ''}" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid var(--border);" />
-                  <div>
-                    <b>${escapeHtml(c.name)}</b> · <b style="color:var(--accent)">${c.price}฿</b>
-                    <div style="font-size:12px; color:#6b4b36;">พร้อมขาย ${m.readyQty} ชิ้น ${m.holdQty>0?`· ติดจอง ${m.holdQty}`:''}</div>
-                  </div>
-                </div>
-                <div style="display:flex; gap:6px;">
-                  <button class="btn btn-outline btn-sm" onclick="copySingleCakeInfo('${c.id}')">📋 ก๊อปข้อความ</button>
-                  <button class="btn btn-dark btn-sm" onclick="generateSingleCakeCard('${c.id}')">🖼️ การ์ด PNG</button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    async function resolveCanvasSafeImage(url) {
-      if (!url) return makeCakeSvg('#fff5ea', '#d49a6a', '#fff', '#e63946', '🍰');
-      if (url.startsWith('data:')) return url;
-      const match = url.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
-      if (match && hasBackend()) {
-        try {
-          const res = await callBackend('imageBase64', { fileId: match[1] });
-          if (res && res.ok && res.dataUrl) return res.dataUrl;
-        } catch (e) {}
-      }
-      return url;
-    }
-
-    function loadImageAsync(src) {
-      return new Promise(resolve => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
-    }
-
-    function roundRect(ctx, x, y, w, h, r, fill) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-      if (fill) ctx.fill(); else ctx.stroke();
-    }
-
-    async function generateDailyMenuPoster() {
-      const ready = state.cakes.map(c => ({ cake: c, m: getCakeMetrics(c) })).filter(x => x.m.readyQty > 0).slice(0, 9);
-      if (!ready.length) {
-        showToast('ตอนนี้ยังไม่มีเค้กพร้อมขายสำหรับสร้างป้ายครับ');
-        return;
-      }
-      showToast('กำลังสร้างรูปป้ายเมนูประจำวัน (กำลังดึงรูปจริง)...');
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1350;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#fff9f0';
-      ctx.fillRect(0, 0, 1080, 1350);
-
-      for (let x = 0; x < 1080; x += 90) {
-        ctx.fillStyle = (x / 90) % 2 === 0 ? '#c95b1e' : '#f7ead8';
-        ctx.fillRect(x, 0, 90, 86);
-      }
-
-      ctx.fillStyle = '#1c3135';
-      roundRect(ctx, 170, 42, 740, 132, 28, true);
-      ctx.strokeStyle = '#f7ead8';
-      ctx.lineWidth = 5;
-      roundRect(ctx, 170, 42, 740, 132, 28, false);
-
-      ctx.fillStyle = '#ffd79e';
-      ctx.font = 'bold 26px Kanit, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`TODAY'S CAKE MENU · อัปเดต ${nowTimeShort()} น.`, 540, 88);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 46px Kanit, sans-serif';
-      ctx.fillText(state.settings.shopName || '037Cafe & Studio', 540, 146);
-
-      const cols = ready.length <= 4 ? 2 : 3;
-      const rows = Math.ceil(ready.length / cols);
-      const padX = 56, gap = 24, startY = 205, areaH = 975;
-      const cardW = (1080 - padX * 2 - gap * (cols - 1)) / cols;
-      const cardH = Math.min(440, (areaH - gap * (rows - 1)) / rows);
-
-      for (let i = 0; i < ready.length; i++) {
-        const { cake, m } = ready[i];
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const x = padX + col * (cardW + gap);
-        const y = startY + row * (cardH + gap);
-
-        ctx.fillStyle = '#ffffff';
-        roundRect(ctx, x, y, cardW, cardH, 24, true);
-        ctx.strokeStyle = '#e2cbb0';
-        ctx.lineWidth = 4;
-        roundRect(ctx, x, y, cardW, cardH, 24, false);
-
-        const imgH = cardH * 0.62;
-        const safeSrc = await resolveCanvasSafeImage((cake.images && cake.images[0]) || '');
-        const img = await loadImageAsync(safeSrc);
-        if (img) {
-          ctx.save();
-          roundRect(ctx, x + 10, y + 10, cardW - 20, imgH - 10, 18, false);
-          ctx.clip();
-          const sc = Math.max((cardW - 20) / img.width, (imgH - 10) / img.height);
-          const dw = img.width * sc, dh = img.height * sc;
-          ctx.drawImage(img, x + 10 + ((cardW - 20) - dw) / 2, y + 10 + ((imgH - 10) - dh) / 2, dw, dh);
-          ctx.restore();
-        }
-
-        // ป้ายพร้อมส่ง
-        ctx.fillStyle = '#15803d';
-        roundRect(ctx, x + cardW - 132, y + 20, 112, 38, 19, true);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 21px Kanit, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`พร้อม ${m.readyQty} ชิ้น`, x + cardW - 76, y + 46);
-
-        ctx.fillStyle = '#362013';
-        ctx.font = cols === 2 ? 'bold 34px Kanit, sans-serif' : 'bold 26px Kanit, sans-serif';
-        ctx.fillText(cake.name, x + cardW / 2, y + imgH + 46, cardW - 24);
-
-        ctx.fillStyle = '#d96426';
-        roundRect(ctx, x + cardW / 2 - 86, y + cardH - 64, 172, 48, 24, true);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 28px Kanit, sans-serif';
-        ctx.fillText(`${cake.price} บาท`, x + cardW / 2, y + cardH - 30);
-      }
-
-      // Footer
-      ctx.fillStyle = '#4b2b18';
-      roundRect(ctx, 56, 1210, 968, 96, 24, true);
-      ctx.fillStyle = '#fffaf2';
-      ctx.font = 'bold 30px Kanit, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`ทักแชทสั่งจองได้ทันที · LINE: ${state.settings.lineOaId || '@037cafe'} · ค่าส่งทั่ว มมส ${state.settings.deliveryFee || 10} บาท`, 540, 1268, 920);
-
-      const dataUrl = canvas.toDataURL('image/png');
-      openActionModal('🖼️ ป้ายเมนูประจำวันพร้อมขาย (PNG)', `
-        <img src="${dataUrl}" style="width:100%; border-radius:14px; box-shadow:0 8px 20px rgba(0,0,0,0.16);" />
-        <a href="${dataUrl}" download="037cafe-daily-menu-${todayISO()}.png" class="btn btn-primary" style="width:100%; margin-top:12px;">⬇ บันทึกรูปป้ายเมนู (.PNG)</a>
-      `);
-    }
-
-    async function generateSingleCakeCard(cakeId) {
-      const cake = state.cakes.find(c => c.id === cakeId);
-      if (!cake) return;
-      showToast('กำลังสร้างการ์ดเค้ก...');
-      const safeSrc = await resolveCanvasSafeImage((cake.images && cake.images[0]) || '');
-      const img = await loadImageAsync(safeSrc);
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080; canvas.height = 1350;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#fff9f0'; ctx.fillRect(0, 0, 1080, 1350);
-      for (let x = 0; x < 1080; x += 90) {
-        ctx.fillStyle = (x / 90) % 2 === 0 ? '#c95b1e' : '#f7ead8';
-        ctx.fillRect(x, 0, 90, 92);
-      }
-      ctx.fillStyle = '#1c3135';
-      roundRect(ctx, 220, 44, 640, 108, 28, true);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 44px Kanit, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(state.settings.shopName || '037Cafe & Studio', 540, 114);
-
-      if (img) {
-        ctx.save();
-        roundRect(ctx, 90, 195, 900, 680, 34, false);
-        ctx.clip();
-        const sc = Math.max(900 / img.width, 680 / img.height);
-        const dw = img.width * sc, dh = img.height * sc;
-        ctx.drawImage(img, 90 + (900 - dw) / 2, 195 + (680 - dh) / 2, dw, dh);
-        ctx.restore();
-      }
-      ctx.strokeStyle = '#a76438'; ctx.lineWidth = 10;
-      roundRect(ctx, 90, 195, 900, 680, 34, false);
-
-      ctx.fillStyle = '#362013'; ctx.font = 'bold 54px Kanit, sans-serif';
-      ctx.fillText(cake.name, 540, 965, 920);
-      ctx.fillStyle = '#d96426'; roundRect(ctx, 330, 1010, 420, 90, 45, true);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px Kanit, sans-serif';
-      ctx.fillText(`ราคา ${cake.price} บาท`, 540, 1070);
-      ctx.fillStyle = '#2e7d57'; ctx.font = 'bold 34px Kanit, sans-serif';
-      ctx.fillText(`LINE: ${state.settings.lineOaId || '@037cafe'} · ค่าส่งทั่ว มมส ${state.settings.deliveryFee || 10} บาท`, 540, 1215);
-
-      const dataUrl = canvas.toDataURL('image/png');
-      openActionModal(`🖼️ การ์ดเค้ก: ${cake.name}`, `
-        <img src="${dataUrl}" style="width:100%; border-radius:14px;" />
-        <a href="${dataUrl}" download="037cafe-${cake.name}.png" class="btn btn-primary" style="width:100%; margin-top:12px;">⬇ บันทึกการ์ดเค้ก (.PNG)</a>
-      `);
-    }
+    
 
     // ==========================================
     // PAGE 3: คิวทำเค้ก / ความสดใหม่ / เตือนใกล้หมด (Point 2)
@@ -2017,7 +2993,7 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
 
         <div class="panel-card">
           <div class="panel-title"><span>📦 สถานะการทำเค้กทุกเมนู</span></div>
-          ${state.cakes.map(c => {
+          ${getOrderedCakes(true).map(c => {
             const m = getCakeMetrics(c);
             return `
               <div class="list-row">
@@ -2134,52 +3110,433 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       return { added, soldTotal, soldRev, waste, remReady, remHold, reportText, todayLogs };
     }
 
+    const THAI_MONTHS_FULL = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+
+    function normalizeLogDateISO(log) {
+      if (log && log.dateISO && /^\d{4}-\d{2}-\d{2}/.test(String(log.dateISO))) {
+        let iso = String(log.dateISO).slice(0, 10);
+        const y = Number(iso.slice(0, 4));
+        if (y > 2400) iso = (y - 543) + iso.slice(4);
+        return iso;
+      }
+      const raw = String((log && log.createdAt) || '');
+      const dmy = raw.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (dmy) {
+        let y = Number(dmy[3]);
+        if (y > 2400) y -= 543;
+        return `${y}-${String(dmy[2]).padStart(2, '0')}-${String(dmy[1]).padStart(2, '0')}`;
+      }
+      return todayISO();
+    }
+
+    function formatThaiFullDateLabel(iso) {
+      const p = String(iso || todayISO()).split('-').map(Number);
+      if (p.length !== 3) return iso;
+      return `${p[2]} ${THAI_MONTHS_FULL[(p[1] || 1) - 1]} ${p[0]}`;
+    }
+
+    function buildDailyStatsMap() {
+      const map = {};
+      const saleTypes = ['ขายหน้าร้าน', 'ขายทางแชท', 'ขายออกส่ง', 'เดลิเวอรี'];
+      getAllStockLogs().forEach(l => {
+        const iso = normalizeLogDateISO(l);
+        if (!map[iso]) {
+          map[iso] = {
+            soldPieces: 0,
+            soldRev: 0,
+            addedPieces: 0,
+            holdPieces: 0,
+            wastePieces: 0,
+            byCake: {},
+            logs: []
+          };
+        }
+        const entry = map[iso];
+        entry.logs.push(l);
+        const q = Number(l.qty || 0);
+        const act = String(l.actionType || '');
+
+        if (saleTypes.includes(act)) {
+          const amt = Number(l.amount || (q * Number(l.unitPrice || 0)));
+          entry.soldPieces += q;
+          entry.soldRev += amt;
+          const cname = l.cakeName || 'ไม่ระบุชื่อเค้ก';
+          if (!entry.byCake[cname]) {
+            entry.byCake[cname] = { name: cname, cakeId: l.cakeId || '', qty: 0, amount: 0 };
+          }
+          entry.byCake[cname].qty += q;
+          entry.byCake[cname].amount += amt;
+        } else if (act === 'เติมเค้ก') {
+          entry.addedPieces += q;
+        } else if (act === 'ติดจอง' || act === 'ติดจอง (ส่งทันที)') {
+          entry.holdPieces += q;
+        } else if (act === 'หมดอายุ/ทิ้ง' || act === 'เสียหาย/แจกชิม') {
+          entry.wastePieces += q;
+        }
+      });
+      return map;
+    }
+
+    function computeBestSellersForScope(scope, selectedISO, year, monthIdx) {
+      const saleTypes = ['ขายหน้าร้าน', 'ขายทางแชท', 'ขายออกส่ง', 'เดลิเวอรี'];
+      const monthPrefix = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+      const yearPrefix = `${year}-`;
+      const byCake = {};
+      let totalPieces = 0;
+      let totalRev = 0;
+
+      getAllStockLogs().forEach(l => {
+        if (!saleTypes.includes(String(l.actionType || ''))) return;
+        const iso = normalizeLogDateISO(l);
+        const match = scope === 'day'
+          ? iso === selectedISO
+          : (scope === 'month' ? iso.startsWith(monthPrefix) : iso.startsWith(yearPrefix));
+        if (!match) return;
+
+        const q = Number(l.qty || 0);
+        const amt = Number(l.amount || (q * Number(l.unitPrice || 0)));
+        const cname = l.cakeName || 'ไม่ระบุชื่อเค้ก';
+        totalPieces += q;
+        totalRev += amt;
+        if (!byCake[cname]) {
+          byCake[cname] = { name: cname, cakeId: l.cakeId || '', qty: 0, amount: 0 };
+        }
+        byCake[cname].qty += q;
+        byCake[cname].amount += amt;
+      });
+
+      const list = Object.values(byCake).sort((a, b) => (b.qty - a.qty) || (b.amount - a.amount));
+      return { list, totalPieces, totalRev };
+    }
+
+    function calSelectDay(iso) {
+      state.selectedCalDate = iso;
+      const p = iso.split('-').map(Number);
+      if (p.length === 3) {
+        state.calYear = p[0];
+        state.calMonth = (p[1] || 1) - 1;
+      }
+      state.calView = 'month';
+      renderLogsAndClosingPage();
+    }
+
+    function calJumpToday() {
+      const now = new Date();
+      state.calYear = now.getFullYear();
+      state.calMonth = now.getMonth();
+      state.selectedCalDate = todayISO();
+      state.calView = 'month';
+      renderLogsAndClosingPage();
+    }
+
+    function calStepPeriod(delta) {
+      const now = new Date();
+      if (state.calYear == null) state.calYear = now.getFullYear();
+      if (state.calMonth == null) state.calMonth = now.getMonth();
+      if (state.calView === 'year') {
+        state.calYear += delta;
+      } else {
+        let m = state.calMonth + delta;
+        let y = state.calYear;
+        if (m < 0) { m = 11; y -= 1; }
+        else if (m > 11) { m = 0; y += 1; }
+        state.calYear = y;
+        state.calMonth = m;
+      }
+      renderLogsAndClosingPage();
+    }
+
+    function calOpenMonthFromYear(monthIdx) {
+      state.calMonth = monthIdx;
+      state.calView = 'month';
+      const prefix = `${state.calYear}-${String(monthIdx + 1).padStart(2, '0')}`;
+      if (!String(state.selectedCalDate || '').startsWith(prefix)) {
+        state.selectedCalDate = `${prefix}-01`;
+      }
+      renderLogsAndClosingPage();
+    }
+
     function renderLogsAndClosingPage() {
+      const now = new Date();
+      if (state.calYear == null) state.calYear = now.getFullYear();
+      if (state.calMonth == null) state.calMonth = now.getMonth();
+      if (!state.selectedCalDate) state.selectedCalDate = todayISO();
+      if (!state.calView) state.calView = 'month';
+      if (!state.rankScope) state.rankScope = 'day';
+      if (!state.historyTab) state.historyTab = 'movement';
+      if (!state.sysLogScope) state.sysLogScope = 'day';
+
+      const dailyMap = buildDailyStatsMap();
+      const selISO = state.selectedCalDate;
+      const selDayStats = dailyMap[selISO] || {
+        soldPieces: 0, soldRev: 0, addedPieces: 0, holdPieces: 0, wastePieces: 0, byCake: {}, logs: []
+      };
+
+      let calendarBodyHtml = '';
+      if (state.calView === 'month') {
+        const firstDow = new Date(state.calYear, state.calMonth, 1).getDay();
+        const daysCount = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+        let cells = '';
+        for (let i = 0; i < firstDow; i++) cells += `<div class="cal-day-cell empty"></div>`;
+
+        for (let d = 1; d <= daysCount; d++) {
+          const iso = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const st = dailyMap[iso];
+          const isSel = selISO === iso;
+          const hasSale = st && st.soldPieces > 0;
+          const hasAnyLog = st && st.logs && st.logs.length > 0;
+          const hasWaste = st && st.wastePieces > 0;
+
+          let dotHtml = '';
+          if (hasSale) dotHtml = `<span class="cal-status-dot green"></span>`;
+          else if (hasWaste) dotHtml = `<span class="cal-status-dot pink"></span>`;
+          else if (hasAnyLog) dotHtml = `<span class="cal-status-dot amber"></span>`;
+          else dotHtml = `<span style="height:6px;"></span>`;
+
+          cells += `
+            <div class="cal-day-cell ${isSel ? 'selected' : ''}" onclick="calSelectDay('${iso}')">
+              <div class="cal-day-head ${hasSale ? 'has-bag' : ''}">
+                ${hasSale ? `<span class="cal-bag-ico">💰</span>` : ''}
+                <span class="cal-num">${d}</span>
+              </div>
+              ${hasSale
+                ? `<div class="cal-pcs-main">${st.soldPieces}ชิ้น</div>`
+                : `<div class="cal-dash">-</div>`
+              }
+              ${dotHtml}
+            </div>
+          `;
+        }
+
+        calendarBodyHtml = `
+          <div class="cal-weekdays">
+            <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+          </div>
+          <div class="cal-days-grid">${cells}</div>
+        `;
+      } else {
+        let yearTotalPieces = 0, yearTotalRev = 0;
+        const monthCards = THAI_MONTHS_FULL.map((mName, mIdx) => {
+          const prefix = `${state.calYear}-${String(mIdx + 1).padStart(2, '0')}`;
+          let mPieces = 0, mRev = 0;
+          Object.keys(dailyMap).forEach(k => {
+            if (k.startsWith(prefix)) {
+              mPieces += dailyMap[k].soldPieces;
+              mRev += dailyMap[k].soldRev;
+            }
+          });
+          yearTotalPieces += mPieces;
+          yearTotalRev += mRev;
+
+          const fDow = new Date(state.calYear, mIdx, 1).getDay();
+          const dCnt = new Date(state.calYear, mIdx + 1, 0).getDate();
+          let miniCells = '';
+          for (let i = 0; i < fDow; i++) miniCells += `<div class="mini-d-box empty"></div>`;
+          for (let d = 1; d <= dCnt; d++) {
+            const iso = `${prefix}-${String(d).padStart(2, '0')}`;
+            const hasS = dailyMap[iso] && dailyMap[iso].soldPieces > 0;
+            const isSel = selISO === iso;
+            miniCells += `<div class="mini-d-box ${hasS ? 'has-sale' : ''} ${isSel ? 'sel-day' : ''}" onclick="event.stopPropagation(); calSelectDay('${iso}')">${d}</div>`;
+          }
+
+          return `
+            <div class="mini-month-card ${mIdx === state.calMonth ? 'current-m' : ''}" onclick="calOpenMonthFromYear(${mIdx})">
+              <div class="mini-m-head">
+                <span class="mini-m-name">${mName}</span>
+                <span class="mini-m-stat">${mPieces} ชิ้น</span>
+              </div>
+              <div class="mini-m-sub">ยอด ฿${mRev.toLocaleString()}</div>
+              <div class="mini-days-dots">${miniCells}</div>
+            </div>
+          `;
+        }).join('');
+
+        calendarBodyHtml = `
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:11px; padding:7px 10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; font-size:12px;">
+            <span style="color:#475569;">รวมทั้งปี <b>${state.calYear}</b></span>
+            <span style="font-weight:700; color:#15803d;">${yearTotalPieces.toLocaleString()} ชิ้น <span style="color:#64748b; font-weight:500;">(฿${yearTotalRev.toLocaleString()})</span></span>
+          </div>
+          <div class="year-grid">${monthCards}</div>
+        `;
+      }
+
+      const rankData = computeBestSellersForScope(state.rankScope, selISO, state.calYear, state.calMonth);
+      const dayBest = computeBestSellersForScope('day', selISO, state.calYear, state.calMonth).list[0] || null;
+      const maxRankQty = rankData.list.length ? Math.max(1, rankData.list[0].qty) : 1;
+      const rankScopeTitle = state.rankScope === 'day'
+        ? `วันที่ ${formatThaiFullDateLabel(selISO)}`
+        : (state.rankScope === 'month' ? `เดือน${THAI_MONTHS_FULL[state.calMonth]} ${state.calYear}` : `ทั้งปี ${state.calYear}`);
+
+      const rankingHtml = rankData.list.length ? rankData.list.map((item, idx) => {
+        const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+        const pct = Math.round((item.qty / maxRankQty) * 100);
+        const cakeAsset = state.cakes.find(c => c.id === item.cakeId || c.name === item.name);
+        const thumb = (cakeAsset && cakeAsset.images && cakeAsset.images[0]) || makeCakeSvg('#fff5ea', '#d49a6a', '#fff', '#e63946', '🍰');
+
+        return `
+          <div class="rank-row ${idx === 0 ? 'top1' : ''}">
+            <div style="display:flex; align-items:center; gap:9px; flex:1; min-width:0;">
+              <span class="rank-medal">${medal}</span>
+              <img src="${thumb}" style="width:40px; height:40px; border-radius:9px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" />
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:14px; font-weight:600; color:var(--wood-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  ${escapeHtml(item.name)}
+                </div>
+                <div class="rank-bar-bg"><div class="rank-bar-fill" style="width:${pct}%;"></div></div>
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <span class="rank-pcs-pill">${item.qty} ชิ้น</span>
+              <div class="rank-baht-txt">฿${item.amount.toLocaleString()}</div>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div style="font-size:13px; color:#7c5840; text-align:center; padding:12px 0;">ยังไม่มีรายการขายเค้กใน${rankScopeTitle}</div>`;
+
+      const dayMovementLogs = selDayStats.logs || [];
+      const allSysLogs = getAllSystemLogs();
+      const shownSysLogs = state.sysLogScope === 'day'
+        ? allSysLogs.filter(l => normalizeLogDateISO(l) === selISO)
+        : allSysLogs.slice(0, 120);
+
+      let historySectionHtml = '';
+      if (state.historyTab === 'movement') {
+        historySectionHtml = dayMovementLogs.length ? dayMovementLogs.map(l => {
+          const isAdd = l.actionType === 'เติมเค้ก' || l.actionType === 'ยกเลิกจอง';
+          const isWaste = l.actionType === 'หมดอายุ/ทิ้ง' || l.actionType === 'เสียหาย/แจกชิม';
+          const badgeCls = isAdd ? 'b-fresh' : (isWaste ? 'b-exp' : (String(l.actionType).includes('จอง') ? 'b-hold' : 'b-neutral'));
+          return `
+            <div class="list-row" style="padding:8px 10px;">
+              <div style="flex:1; min-width:190px;">
+                <span class="badge ${badgeCls}">${escapeHtml(l.actionType)}</span>
+                <b>${escapeHtml(l.cakeName)}</b> ${l.qty > 0 ? `× <b style="color:var(--green);">${l.qty} ชิ้น</b>` : ''}
+                ${Number(l.amount || 0) > 0 ? `<span style="font-size:12px; color:var(--accent); font-weight:600;"> (฿${Number(l.amount).toLocaleString()})</span>` : ''}
+                ${l.note ? `<div style="font-size:11.5px; color:#533524; margin-top:2px; white-space:pre-line;">${escapeHtml(l.note)}</div>` : ''}
+              </div>
+              <div style="font-size:11px; color:#7c5840; text-align:right;">
+                ${escapeHtml(l.actor)}<br>${escapeHtml(l.createdAt)}
+              </div>
+            </div>
+          `;
+        }).join('') : `<div style="font-size:12.5px; color:#7c5840; text-align:center; padding:14px 0;">ไม่มีประวัติการเคลื่อนไหวขาย/สต็อกในวันที่ ${formatThaiFullDateLabel(selISO)}</div>`;
+      } else {
+        historySectionHtml = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 10px;">
+            <span style="font-size:11.5px; color:#475569;">🛠️ แยกเก็บเฉพาะการเพิ่ม/แก้/ลบเมนู และการตั้งค่าระบบ</span>
+            <div class="seg-toggle">
+              <button class="seg-btn ${state.sysLogScope==='day'?'active':''}" onclick="state.sysLogScope='day'; renderLogsAndClosingPage()">วันที่เลือก (${allSysLogs.filter(l=>normalizeLogDateISO(l)===selISO).length})</button>
+              <button class="seg-btn ${state.sysLogScope==='all'?'active':''}" onclick="state.sysLogScope='all'; renderLogsAndClosingPage()">ทั้งหมด (${allSysLogs.length})</button>
+            </div>
+          </div>
+          ${shownSysLogs.length ? shownSysLogs.map(l => `
+            <div class="list-row" style="padding:8px 10px; background:#f8fafc; border-color:#cbd5e1;">
+              <div style="flex:1; min-width:190px;">
+                <span class="badge" style="background:#e2e8f0; color:#1e293b; font-weight:600;">⚙️ ${escapeHtml(l.actionType)}</span>
+                <b>${escapeHtml(l.cakeName || 'ตั้งค่าระบบ')}</b>
+                ${l.note ? `<div style="font-size:11.5px; color:#475569; margin-top:2px;">${escapeHtml(l.note)}</div>` : ''}
+              </div>
+              <div style="font-size:11px; color:#64748b; text-align:right;">
+                ${escapeHtml(l.actor)}<br>${escapeHtml(l.createdAt)}
+              </div>
+            </div>
+          `).join('') : '<div style="font-size:12.5px; color:#64748b; text-align:center; padding:14px 0;">ยังไม่มีประวัติการตั้งค่าระบบในช่วงที่เลือก</div>'}
+        `;
+      }
+
       const sum = computeTodayClosingSummary();
-      const shownLogs = state.logFilter === 'today' ? sum.todayLogs : state.logs.slice(0, 120);
 
       document.getElementById('mainPage').innerHTML = `
-        <div class="kpi-strip">
-          <div class="kpi-box"><div class="kpi-label">เติมเข้าตู้วันนี้</div><div class="kpi-val" style="color:var(--blue)">+${sum.added}</div></div>
-          <div class="kpi-box"><div class="kpi-label">ขายออกวันนี้</div><div class="kpi-val green">${sum.soldTotal} ชิ้น</div></div>
-          <div class="kpi-box"><div class="kpi-label">ยอดขายประมาณการ</div><div class="kpi-val" style="color:var(--accent)">฿${sum.soldRev.toLocaleString()}</div></div>
-          <div class="kpi-box"><div class="kpi-label">เคลียร์ทิ้ง/เสียหาย</div><div class="kpi-val red">${sum.waste} ชิ้น</div></div>
+        <!-- 1) ปฏิทินการ์ดขาวกะทัดรัดพอดีจอมือถือ (แตะหัวเดือนเพื่อสลับดูปฏิทินทั้งปี) -->
+        <div class="cal-shell">
+          <div class="cal-top-bar">
+            <button type="button" class="cal-title-btn" onclick="state.calView = (state.calView==='month'?'year':'month'); renderLogsAndClosingPage();" title="แตะเพื่อสลับดูปฏิทินทั้งปี / รายเดือน">
+              <span class="cal-title-ico">📅</span>
+              <span>${state.calView === 'year' ? `ปี ${state.calYear}` : `${THAI_MONTHS_FULL[state.calMonth]} ${state.calYear}`}</span>
+            </button>
+            <div class="cal-nav-group">
+              <button type="button" class="cal-mini-pill ${state.calView==='year'?'active':''}" onclick="state.calView = (state.calView==='year'?'month':'year'); renderLogsAndClosingPage();">
+                ${state.calView === 'year' ? 'รายเดือน' : 'ปฏิทินปี'}
+              </button>
+              <button type="button" class="cal-mini-pill" onclick="calJumpToday()">วันนี้</button>
+              <button type="button" class="cal-circle-btn" onclick="calStepPeriod(-1)" title="ก่อนหน้า">‹</button>
+              <button type="button" class="cal-circle-btn" onclick="calStepPeriod(1)" title="ถัดไป">›</button>
+            </div>
+          </div>
+          ${calendarBodyHtml}
         </div>
 
+        <!-- 2) การ์ดสรุปประจำวันโทนเข้มแบบภาพตัวอย่าง (เน้นจำนวนเค้กที่ขายได้เป็นตัวเลขหลัก) -->
+        <div class="dark-summary-card">
+          <div class="dark-sum-top">
+            <div class="dark-sum-date">สรุปประจำวันที่ <b>${formatThaiFullDateLabel(selISO)}</b></div>
+            <span class="dark-bill-pill">${dayMovementLogs.length} รายการ</span>
+          </div>
+
+          <div class="dark-hero-row">
+            <div>
+              <div class="dark-pieces-sublabel">🍰 จำนวนเค้กที่ขายได้วันนี้</div>
+              <div class="dark-pieces-big">${selDayStats.soldPieces} ชิ้น</div>
+            </div>
+            <div class="dark-rev-box">
+              <div class="dark-rev-lbl">💰 ยอดขายเค้กรวม</div>
+              <div class="dark-rev-val">฿${selDayStats.soldRev.toLocaleString()}</div>
+            </div>
+          </div>
+
+          <div class="dark-bottom-split">
+            <div class="dark-sub-col">
+              <div class="dark-sub-title">เติมเข้าตู้ / ติดจอง</div>
+              <div class="dark-sub-val-blue">+${selDayStats.addedPieces} ชิ้น</div>
+              <div class="dark-sub-note">ติดจอง ${selDayStats.holdPieces} ชิ้น · ทิ้ง ${selDayStats.wastePieces}</div>
+            </div>
+            <div class="dark-sub-col">
+              <div class="dark-sub-title">🏆 ขายดีอันดับ 1 วันนี้</div>
+              <div class="dark-sub-val-gold">${dayBest ? `${escapeHtml(dayBest.name)} (${dayBest.qty} ชิ้น)` : '-'}</div>
+              <div class="dark-sub-note">${dayBest ? `ยอดขาย ฿${dayBest.amount.toLocaleString()}` : 'ยังไม่มียอดขาย'}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3) สรุปเค้กแต่ละชนิดขายได้กี่ชิ้น + จัดลำดับขายดี -->
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>🏆 จัดลำดับเค้กขายดี (${rankScopeTitle})</span>
+            <div class="seg-toggle">
+              <button class="seg-btn ${state.rankScope==='day'?'active':''}" onclick="state.rankScope='day'; renderLogsAndClosingPage()">วันนี้</button>
+              <button class="seg-btn ${state.rankScope==='month'?'active':''}" onclick="state.rankScope='month'; renderLogsAndClosingPage()">ทั้งเดือน</button>
+              <button class="seg-btn ${state.rankScope==='year'?'active':''}" onclick="state.rankScope='year'; renderLogsAndClosingPage()">ทั้งปี</button>
+            </div>
+          </div>
+          ${rankingHtml}
+        </div>
+
+        <!-- 4) ประวัติแยกชัดเจน: ประวัติการเคลื่อนไหวในวันนั้น vs ประวัติการตั้งค่าระบบ -->
+        <div class="panel-card">
+          <div class="panel-title" style="margin-bottom:8px;">
+            <span>🗂️ บันทึกประวัติแยกหมวดหมู่</span><button type="button" class="btn btn-outline btn-sm" style="color:#dc2626; border-color:#fca5a5;" onclick="openResetDataModal()">🧹 รีเซตวันก่อนหน้า</button>
+          </div>
+          <div class="seg-toggle" style="width:100%; display:grid; grid-template-columns:1fr 1fr; margin-bottom:10px;">
+            <button class="seg-btn ${state.historyTab==='movement'?'active':''}" onclick="state.historyTab='movement'; renderLogsAndClosingPage()">
+              🍰 ประวัติเคลื่อนไหว (${dayMovementLogs.length})
+            </button>
+            <button class="seg-btn ${state.historyTab==='system'?'active':''}" onclick="state.historyTab='system'; renderLogsAndClosingPage()">
+              🛠️ ตั้งค่าระบบ (${allSysLogs.length})
+            </button>
+          </div>
+          ${historySectionHtml}
+        </div>
+
+        <!-- 5) สรุปปิดตู้สิ้นวันส่ง LINE -->
         <div class="panel-card">
           <div class="panel-title"><span>🌙 สรุปปิดตู้สิ้นวัน (ส่งเข้า LINE เจ้าของร้าน)</span></div>
-          <textarea id="closingReportText" rows="10" style="background:#fffaf2; font-size:13px; line-height:1.5;">${escapeHtml(sum.reportText)}</textarea>
+          <textarea id="closingReportText" rows="9" style="background:#fffaf2; font-size:13px; line-height:1.5;">${escapeHtml(sum.reportText)}</textarea>
           <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
             <button class="btn btn-green" style="flex:1" onclick="sendClosingReportToLine()">📤 ส่งสรุปปิดตู้เข้า LINE ร้านทันที</button>
             <button class="btn btn-outline" onclick="copyTextReliable(document.getElementById('closingReportText').value); showToast('คัดลอกสรุปปิดตู้แล้ว 📋')">📋 คัดลอกสรุป</button>
           </div>
-        </div>
-
-        <div class="panel-card">
-          <div class="panel-title">
-            <span>📜 ประวัติการเคลื่อนไหวสต็อก (Activity Log)</span>
-            <div class="seg-toggle">
-              <button class="seg-btn ${state.logFilter==='today'?'active':''}" onclick="state.logFilter='today'; renderLogsAndClosingPage()">วันนี้ (${sum.todayLogs.length})</button>
-              <button class="seg-btn ${state.logFilter==='all'?'active':''}" onclick="state.logFilter='all'; renderLogsAndClosingPage()">ทั้งหมด (${state.logs.length})</button>
-            </div>
-          </div>
-          ${shownLogs.length ? shownLogs.map(l => {
-            const isAdd = l.actionType === 'เติมเค้ก' || l.actionType === 'ยกเลิกจอง';
-            const isWaste = l.actionType === 'หมดอายุ/ทิ้ง' || l.actionType === 'เสียหาย/แจกชิม';
-            const badgeCls = isAdd ? 'b-fresh' : (isWaste ? 'b-exp' : (l.actionType==='ติดจอง'?'b-hold':'b-neutral'));
-            return `
-              <div class="list-row" style="padding:8px 11px;">
-                <div>
-                  <span class="badge ${badgeCls}">${escapeHtml(l.actionType)}</span>
-                  <b>${escapeHtml(l.cakeName)}</b> ${l.qty > 0 ? `× <b>${l.qty} ชิ้น</b>` : ''}
-                  ${l.note ? `<span style="font-size:12px; color:#6b4b36;">· ${escapeHtml(l.note)}</span>` : ''}
-                </div>
-                <div style="font-size:11.5px; color:#7c5840;">
-                  ${escapeHtml(l.actor)} · ${escapeHtml(l.createdAt)}
-                </div>
-              </div>
-            `;
-          }).join('') : '<div style="font-size:13px; color:#7c5840; text-align:center; padding:16px 0;">ยังไม่มีประวัติการเคลื่อนไหว</div>'}
         </div>
       `;
     }
@@ -2212,27 +3569,149 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       return (state.settings.gasUrl || window.location.href).split('?')[0];
     }
 
+    function openResetDataModal() {
+      if (state.role !== 'owner') {
+        showToast('กรุณากดปุ่มฟันเฟือง ⚙️ ใส่ PIN เจ้าของร้าน (0377) ก่อนรีเซตข้อมูลครับ');
+        openRoleModal();
+        return;
+      }
+      const selDate = state.selectedCalDate || todayISO();
+      const todayStr = todayISO();
+      window._resetScopeMode = 'past';
+
+      openActionModal('🧹 รีเซตข้อมูลทดลอง / วันอื่นๆ ที่ผ่านมา', `
+        <div style="background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.5; margin-bottom:12px;">
+          ⚠️ <b>คำเตือน:</b> การรีเซตจะลบประวัติในเครื่องและใน Google Sheets ถาวร เพื่อให้พร้อมเริ่มใช้งานจริง (จำนวนเค้กและเมนูในตู้ยังคงอยู่เหมือนเดิม)
+        </div>
+
+        <label>เลือกขอบเขตวันที่ต้องการรีเซต *</label>
+        <label id="rOptPast" class="reset-opt-item active" onclick="pickResetScope('past')">
+          <input type="radio" name="resetScope" value="past" checked />
+          <div>
+            <b>🗓️ รีเซตวันอื่นๆ ที่ผ่านมาทั้งหมด (เก็บเฉพาะวันนี้ไว้)</b>
+            <div style="font-size:11.5px; color:#64748b;">ล้างประวัติวันก่อนหน้าทั้งหมด เหลือเก็บเฉพาะข้อมูลวันนี้ (${formatThaiFullDateLabel(todayStr)})</div>
+          </div>
+        </label>
+
+        <label id="rOptAll" class="reset-opt-item" onclick="pickResetScope('all')">
+          <input type="radio" name="resetScope" value="all" />
+          <div>
+            <b>🗑️ รีเซตประวัติทั้งหมดทุกวัน (เริ่มนับ 0 ใหม่ทั้งหมด)</b>
+            <div style="font-size:11.5px; color:#64748b;">ล้างประวัติทดลองทุกวันรวมถึงวันนี้ เพื่อเริ่มใช้งานจริงแบบสะอาด 100%</div>
+          </div>
+        </label>
+
+        <label id="rOptDate" class="reset-opt-item" onclick="pickResetScope('date')">
+          <input type="radio" name="resetScope" value="date" />
+          <div>
+            <b>📅 ล้างเฉพาะวันที่เลือก (${formatThaiFullDateLabel(selDate)})</b>
+            <div style="font-size:11.5px; color:#64748b;">ลบประวัติเฉพาะวันที่เลือกในปฏิทินเท่านั้น</div>
+          </div>
+        </label>
+
+        <div style="margin:10px 0 12px; display:flex; flex-direction:column; gap:6px;">
+          <label class="check-pill" style="justify-content:flex-start;">
+            <input type="checkbox" id="chkResetSysLogs" checked /> ล้างประวัติการตั้งค่าระบบ (SystemLogs) ในช่วงที่เลือกด้วย
+          </label>
+          <label class="check-pill" style="justify-content:flex-start;">
+            <input type="checkbox" id="chkClearHolds" /> ล้างรายการติดจอง (Hold) ที่ค้างทดลองอยู่ในตู้ทั้งหมดด้วย
+          </label>
+        </div>
+
+        <label>พิมพ์คำว่า <b style="color:#dc2626;">รีเซต</b> เพื่อยืนยัน</label>
+        <input id="resetConfirmText" placeholder="พิมพ์คำว่า รีเซต" />
+
+        <button class="btn btn-red" style="width:100%; margin-top:12px;" onclick="confirmResetData()">
+          🧹 ยืนยันรีเซตข้อมูลตามที่เลือก
+        </button>
+      `);
+    }
+
+    function pickResetScope(mode) {
+      window._resetScopeMode = mode;
+      ['past', 'all', 'date'].forEach(m => {
+        const el = document.getElementById('rOpt' + m.charAt(0).toUpperCase() + m.slice(1));
+        if (!el) return;
+        const active = m === mode;
+        el.classList.toggle('active', active);
+        const r = el.querySelector('input[type="radio"]');
+        if (r) r.checked = active;
+      });
+    }
+
+    async function confirmResetData() {
+      const typed = String(document.getElementById('resetConfirmText')?.value || '').trim();
+      if (typed !== 'รีเซต') {
+        showToast('กรุณาพิมพ์คำว่า "รีเซต" เพื่อยืนยันครับ');
+        return;
+      }
+
+      const mode = window._resetScopeMode || 'past';
+      const todayStr = todayISO();
+      const targetDate = state.selectedCalDate || todayStr;
+      const includeSystemLogs = Boolean(document.getElementById('chkResetSysLogs')?.checked);
+      const clearHolds = Boolean(document.getElementById('chkClearHolds')?.checked);
+
+      const keepLogFn = l => {
+        const d = normalizeLogDateISO(l);
+        if (mode === 'all') return false;
+        if (mode === 'date') return d !== targetDate;
+        return d === todayStr;
+      };
+
+      state.logs = (state.logs || []).filter(keepLogFn);
+      if (includeSystemLogs) {
+        state.sysLogs = (state.sysLogs || []).filter(keepLogFn);
+      }
+      if (clearHolds) {
+        state.cakes.forEach(c => { c.holds = []; });
+      }
+      saveLocal();
+      closeActionModal();
+      renderApp();
+      showToast('กำลังรีเซตข้อมูลใน Google Sheets...');
+
+      try {
+        const res = await callBackend('resetLogs', {
+          mode,
+          todayISO: todayStr,
+          targetDate,
+          includeSystemLogs,
+          clearHolds
+        });
+        if (res && res.ok) {
+          if (Array.isArray(res.cakes) && res.cakes.length) state.cakes = res.cakes.map(normalizeCake);
+          if (Array.isArray(res.logs)) state.logs = res.logs;
+          if (Array.isArray(res.sysLogs)) state.sysLogs = res.sysLogs;
+          saveLocal();
+          renderApp();
+          showToast(`รีเซตข้อมูลเรียบร้อยแล้ว! ลบประวัติ ${res.deletedStockLogs || 0} รายการ ✅`);
+        } else {
+          showToast('⚠️ รีเซตในเครื่องแล้ว แต่ฝั่ง Google Sheets ยังไม่ได้ Deploy เวอร์ชันใหม่');
+        }
+      } catch (err) {
+        showToast('⚠️ รีเซตในเครื่องแล้ว แต่เชื่อมต่อ Google Sheets ไม่สำเร็จ');
+      }
+    }
+
     function renderSettingsPage() {
       const s = state.settings;
       const isOwner = state.role === 'owner';
       const base = getBaseShareUrl();
       const sep = base.includes('?') ? '&' : '?';
+      const orderedMaster = getOrderedCakes(false);
 
       const ownerOnlyHtml = isOwner ? `
         <div class="share-box">
-          <div class="panel-title" style="margin-bottom:6px;"><span>🔗 ลิงก์เปิดใช้งานแยกตามบทบาท</span></div>
+          <div class="panel-title" style="margin-bottom:6px;"><span>🔗 ลิงก์เปิดใช้งาน</span></div>
           <div style="display:flex; flex-direction:column; gap:7px;">
             <div style="display:flex; gap:6px; align-items:center;">
+              <input id="lnkStaff" readonly value="${escapeHtml(base)}" style="font-size:12px;" />
+              <button class="btn btn-green btn-sm" onclick="copyTextReliable(document.getElementById('lnkStaff').value); showToast('คัดลอกลิงก์ใช้งานแล้ว')">📋 ลิงก์ร้าน (พนักงาน/แอดมิน)</button>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
               <input id="lnkOwner" readonly value="${escapeHtml(base + sep + 'mode=owner')}" style="font-size:12px;" />
-              <button class="btn btn-primary btn-sm" onclick="copyTextReliable(document.getElementById('lnkOwner').value); showToast('คัดลอกลิงก์เจ้าของร้านแล้ว')">👑 เจ้าของ</button>
-            </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input id="lnkStaff" readonly value="${escapeHtml(base + sep + 'mode=staff')}" style="font-size:12px;" />
-              <button class="btn btn-green btn-sm" onclick="copyTextReliable(document.getElementById('lnkStaff').value); showToast('คัดลอกลิงก์พนักงานแล้ว')">🧑‍🍳 พนักงาน</button>
-            </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input id="lnkBaker" readonly value="${escapeHtml(base + sep + 'mode=baker')}" style="font-size:12px;" />
-              <button class="btn btn-blue btn-sm" onclick="copyTextReliable(document.getElementById('lnkBaker').value); showToast('คัดลอกลิงก์คนทำเค้กแล้ว')">👩‍🍳 คนทำเค้ก</button>
+              <button class="btn btn-primary btn-sm" onclick="copyTextReliable(document.getElementById('lnkOwner').value); showToast('คัดลอกลิงก์เจ้าของร้านแล้ว')">👑 ลิงก์เจ้าของร้าน</button>
             </div>
           </div>
         </div>
@@ -2254,45 +3733,66 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
             <div><label>ลิงก์ Messenger เพจ</label><input id="sMessengerUrl" value="${escapeHtml(s.messengerUrl || 'm.me/181912898332913')}" /></div>
             <div><label>LINE To ID (User ID / Group ID)</label><input id="sLineToId" value="${escapeHtml(s.lineToId || '')}" /></div>
             <div><label>LINE Channel Access Token</label><input id="sLineToken" type="password" value="${escapeHtml(s.lineToken || '')}" /></div>
-            <div class="form-full"><label class="check-pill" style="width:100%; justify-content:flex-start; padding:9px 12px;"><input type="checkbox" id="sNotifyAll" ${String(s.notifyAllMovements ?? 'true')!=='false'?'checked':''} /> 🔔 แจ้งเตือนทุกความเคลื่อนไหว (ขาย / จอง / เติมล็อต / คิวอบ) เข้า LINE เจ้าของร้านอัตโนมัติ</label></div>
+            <div class="form-full">
+              <label class="check-pill" style="width:100%; justify-content:flex-start; padding:9px 12px;">
+                <input type="checkbox" id="sNotifyAll" ${String(s.notifyAllMovements ?? 'true')!=='false'?'checked':''} />
+                🔔 แจ้งเตือนทุกความเคลื่อนไหว (ขาย / จอง / เติมล็อต) เข้า LINE เจ้าของร้านอัตโนมัติ
+              </label>
+            </div>
             <div class="form-full">
               <label>ข้อความปิดท้ายเมนูแอดมิน (ตอนกดคัดลอกส่งลูกค้า)</label>
               <textarea id="sMenuFooter" rows="2">${escapeHtml(s.menuFooterText || '')}</textarea>
             </div>
-            <div><label>PIN เจ้าของร้าน</label><input id="sOwnerPin" value="${escapeHtml(normalizePin(s.ownerPin,'0377'))}" /></div>
-            <div><label>PIN พนักงาน/แอดมิน</label><input id="sStaffPin" value="${escapeHtml(normalizePin(s.staffPin,'1234'))}" /></div>
-            <div><label>PIN คนทำเค้ก</label><input id="sBakerPin" value="${escapeHtml(normalizePin(s.bakerPin,'2222'))}" /></div>
+            <div class="form-full"><label>PIN เจ้าของร้านหลังบ้าน</label><input id="sOwnerPin" value="${escapeHtml(normalizePin(s.ownerPin,'0377'))}" /></div>
           </div>
           <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="saveOwnerSettings()">💾 บันทึกการตั้งค่าร้านทั้งหมด</button>
         </div>
+
+        <div class="reset-danger-card">
+          <div class="panel-title" style="color:#991b1b; margin-bottom:6px;">
+            <span>🧹 รีเซตข้อมูลทดลอง / วันอื่นๆ ที่ผ่านมา (เตรียมใช้งานจริง)</span>
+          </div>
+          <p style="margin:0 0 10px; font-size:12.5px; color:#7f1d1d; line-height:1.45;">
+            ใช้ล้างประวัติยอดขายและข้อมูลทดลองของวันก่อนหน้า (หรือล้างทั้งหมดเป็น 0) ก่อนเริ่มใช้งานโปรแกรมจริง โดยเมนูเค้กและสต็อกปัจจุบันในตู้จะไม่หาย
+          </p>
+          <button class="btn btn-red" style="width:100%;" onclick="openResetDataModal()">🧹 เปิดหน้าต่างรีเซตข้อมูลวันก่อนหน้า / ล้างข้อมูลทดลอง</button>
+        </div>
       ` : `
         <div class="panel-card" style="text-align:center;">
-          <p style="margin:4px 0 10px; font-size:13.5px; color:#6b4b36;">ส่วนตั้งค่า Google Drive, LINE และ PIN สำหรับเจ้าของร้านเท่านั้น</p>
-          <button class="btn btn-amber" onclick="openRoleModal()">👑 เข้าสู่โหมดเจ้าของร้าน (PIN 0377)</button>
+          <p style="margin:4px 0 10px; font-size:13.5px; color:#6b4b36;">ส่วนตั้งค่า Google Drive, LINE, จัดเรียงลำดับเค้ก และรีเซตข้อมูลทดลอง สำหรับเจ้าของร้านเท่านั้น</p>
+          <button class="btn btn-amber" onclick="openRoleModal()">⚙️ เข้าตั้งค่าเจ้าของร้านหลังบ้าน (PIN 0377)</button>
         </div>
       `;
 
       document.getElementById('mainPage').innerHTML = `
         <div class="panel-card">
           <div class="panel-title">
-            <span>🍰 รายการเมนูเค้กทั้งหมด (${state.cakes.length} เมนู)</span>
+            <span>🍰 รายการเมนูเค้กทั้งหมด (${orderedMaster.length} เมนู)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-blue btn-sm" onclick="syncAllDriveNow()">🔄 ซิงค์รูป Drive ทั้งร้าน</button>
+              <button class="btn btn-blue btn-sm" onclick="syncAllDriveNow()">🔄 ซิงค์รูป Drive</button>
+              <button class="btn btn-outline btn-sm" onclick="state.historyTab='system'; state.sysLogScope='all'; switchPage('logs');">🛠️ ประวัติตั้งค่าระบบ</button>
               <button class="btn btn-primary btn-sm" onclick="openCakeFormModal(null)">➕ เพิ่มเมนูเค้กใหม่</button>
             </div>
           </div>
-          ${state.cakes.map(c => {
+          ${isOwner ? '<div style="font-size:12px; color:#7c5840; margin-bottom:8px;">👑 กดปุ่ม <b>⬆️ / ⬇️</b> เพื่อจัดเรียงลำดับเค้กหลักของร้าน (ระบบบันทึกลง Google Sheets ให้อัตโนมัติ)</div>' : ''}
+          ${orderedMaster.map((c, idx) => {
             const m = getCakeMetrics(c);
             return `
               <div class="list-row">
                 <div style="display:flex; align-items:center; gap:10px;">
+                  ${isOwner ? `<span class="order-num-pill">#${idx + 1}</span>` : ''}
                   <img src="${(c.images && c.images[0]) || ''}" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid var(--border);" />
                   <div>
                     <b>${escapeHtml(c.name)}</b> <span class="badge b-neutral">${c.price}฿</span>
-                    <div style="font-size:12px; color:#6b4b36;">พร้อม ${m.readyQty} | จอง ${m.holdQty} | อายุเก็บ ${c.shelfLifeDays} วัน | เตือน ≤ ${c.minAlertStock}</div>
+                    <div style="font-size:12px; color:#6b4b36;">พร้อม ${m.readyQty} | จอง ${m.holdQty} | อายุเก็บ ${c.shelfLifeDays} วัน</div>
                   </div>
                 </div>
-                <div style="display:flex; gap:6px;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  ${isOwner ? `
+                    <button class="order-arrow-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveCakeOrder('${c.id}', -1)" title="เลื่อนขึ้น">⬆️</button>
+                    <button class="order-arrow-btn" ${idx === orderedMaster.length - 1 ? 'disabled' : ''} onclick="moveCakeOrder('${c.id}', 1)" title="เลื่อนลง">⬇️</button>
+                  ` : ''}
+                  <button class="btn btn-outline btn-sm" onclick="openAdjustStockModal('${c.id}')">🧪 ปรับยอด (+/-)</button>
                   <button class="btn btn-outline btn-sm" onclick="openCakeFormModal('${c.id}')">แก้ไข</button>
                   ${isOwner ? `<button class="btn btn-red btn-sm" onclick="deleteCake('${c.id}')">ลบ</button>` : ''}
                 </div>
@@ -2317,11 +3817,27 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       state.settings.notifyAllMovements = document.getElementById('sNotifyAll')?.checked ? 'true' : 'false';
       state.settings.menuFooterText = document.getElementById('sMenuFooter').value.trim();
       state.settings.ownerPin = normalizePin(document.getElementById('sOwnerPin').value, '0377');
-      state.settings.staffPin = normalizePin(document.getElementById('sStaffPin').value, '1234');
-      state.settings.bakerPin = normalizePin(document.getElementById('sBakerPin').value, '2222');
+      state.settings.staffPin = normalizePin(document.getElementById('sStaffPin')?.value || state.settings.staffPin, '1234');
+
+      const sysLog = {
+        logId: 'LOG-' + Date.now(),
+        createdAt: nowThaiDateTime(),
+        dateISO: todayISO(),
+        actor: getRoleLabel(state.role),
+        cakeId: '',
+        cakeName: 'ตั้งค่าระบบร้าน',
+        actionType: 'บันทึกการตั้งค่าร้าน',
+        qty: 0,
+        unitPrice: 0,
+        amount: 0,
+        note: `อัปเดตค่าตั้งค่าร้าน (${state.settings.shopName})`,
+        logCategory: 'system'
+      };
+      if (!Array.isArray(state.sysLogs)) state.sysLogs = [];
+      state.sysLogs.unshift(sysLog);
 
       saveLocal();
-      callBackend('saveSettings', { settings: state.settings }).catch(() => {});
+      callBackend('saveSettings', { settings: state.settings, log: sysLog }).catch(() => {});
       renderApp();
       showToast('บันทึกการตั้งค่าร้านเรียบร้อยครับ 👑');
     }
@@ -2353,10 +3869,9 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
         <div class="form-grid">
           <div><label>ชื่อเค้ก *</label><input id="fName" value="${editing?escapeHtml(editing.name):''}" placeholder="เช่น เค้กแครอท" /></div>
           <div><label>ราคา (บาท) *</label><input id="fPrice" type="number" value="${editing?editing.price:85}" /></div>
-          <div><label>อายุเก็บของเค้ก (วัน)</label><input id="fShelfLife" type="number" min="1" value="${editing?editing.shelfLifeDays:3}" /></div>
-          <div><label>เตือนคิวอบเมื่อเหลือน้อยกว่า/เท่ากับ (ชิ้น)</label><input id="fMinAlert" type="number" min="0" value="${editing?editing.minAlertStock:2}" /></div>
+          <div class="${editing ? 'form-full' : ''}"><label>อายุเก็บของเค้ก (วัน)</label><input id="fShelfLife" type="number" min="1" value="${editing?editing.shelfLifeDays:3}" /></div>
           ${editing ? '' : `<div><label>จำนวนเริ่มต้นเข้าตู้ (ชิ้น)</label><input id="fInitStock" type="number" min="0" value="5" /></div>`}
-          ${editing ? '' : `<div><label>วันที่ทำเค้ก (ล็อตแรก)</label><input id="fInitBaked" type="date" value="${today}" /></div>`}
+          ${editing ? '' : `<div class="form-full"><label>วันที่ทำเค้ก (ล็อตแรก)</label><input id="fInitBaked" type="date" value="${today}" /></div>`}
           <div class="form-full">
             <label>รายละเอียด / จุดเด่น (ใช้เวลาแอดมินก๊อปส่งลูกค้า)</label>
             <textarea id="fDesc" rows="2" placeholder="รสชาติ ส่วนผสม">${editing?escapeHtml(editing.desc||''):''}</textarea>
@@ -2449,7 +3964,7 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
 
       const existing = state.cakes.find(c => c.id === state.editingCakeId);
       const shelfLifeDays = Math.max(1, Number(document.getElementById('fShelfLife').value || 3));
-      const minAlertStock = Math.max(0, Number(document.getElementById('fMinAlert').value || 2));
+      const minAlertStock = existing ? (existing.minAlertStock ?? 2) : 2;
       const desc = document.getElementById('fDesc').value.trim();
       const driveFolderUrl = document.getElementById('fDriveUrl').value.trim();
 
@@ -2486,9 +4001,11 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       const logEntry = {
         logId: 'LOG-' + Date.now(), createdAt: nowThaiDateTime(), dateISO: todayISO(),
         actor: getRoleLabel(state.role), cakeId: id, cakeName: cake.name,
-        actionType: 'ลบเมนู', qty: 0, unitPrice: 0, amount: 0, note: ''
+        actionType: 'ลบเมนู', qty: 0, unitPrice: 0, amount: 0, note: 'ลบออกจากรายการเมนู',
+        logCategory: 'system'
       };
-      state.logs.unshift(logEntry);
+      if (!Array.isArray(state.sysLogs)) state.sysLogs = [];
+      state.sysLogs.unshift(logEntry);
       saveLocal();
       renderApp();
       callBackend('deleteCake', { id, log: logEntry }).catch(() => {});
@@ -2535,32 +4052,7 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       return '';
     }
 
-    function boot() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (saved) {
-          state.cakes = (saved.cakes && saved.cakes.length) ? saved.cakes.map(normalizeCake) : DEFAULT_CAKES.map(normalizeCake);
-          state.logs = Array.isArray(saved.logs) ? saved.logs : [];
-          state.settings = Object.assign({}, state.settings, saved.settings || {});
-          state.viewMode = 'quick';
-          if (saved.role) state.role = saved.role;
-        } else {
-          state.cakes = DEFAULT_CAKES.map(normalizeCake);
-        }
-      } catch (e) {
-        state.cakes = DEFAULT_CAKES.map(normalizeCake);
-      }
-
-      if (!state.settings.gasUrl) state.settings.gasUrl = DEFAULT_GAS_URL;
-      const modeParam = detectModeParam();
-      if (modeParam === 'baker') { state.role = 'baker'; state.page = 'baker'; }
-      else if (modeParam === 'staff') { state.role = 'staff'; }
-      else if (modeParam === 'owner' && state.role !== 'owner') { setTimeout(openRoleModal, 250); }
-
-      renderApp();
-      syncFromServer(true);
-      setInterval(() => syncFromServer(true), 25000);
-    }
+    
 
     boot();
   </script>
