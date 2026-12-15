@@ -1157,6 +1157,21 @@
   }
   .cal-sync-btn:hover { background: #f1f5f9; }
 </style>
+<!-- APP-ICON-IOS-START -->
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261215_161205" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261215_161205" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=20261215_161205" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=20261215_161205" />
+  <link rel="shortcut icon" href="./apple-touch-icon.png?v=20261215_161205" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="037Cafe เค้ก" />
+  <meta name="application-name" content="037Cafe เค้ก" />
+  <meta name="theme-color" content="#4b2b18" />
+  <meta property="og:title" content="037Cafe &amp; Studio — ระบบร้านขายเค้ก" />
+  <meta property="og:image" content="https://lh3.googleusercontent.com/d/1MZG1rS4my202B3rHgVxfiKOSOp-sZrY1=w1000" />
+  <!-- APP-ICON-IOS-END -->
 </head>
 <body>
 
@@ -1171,7 +1186,7 @@
     </div>
     <div class="top-actions">
       <button class="top-pill" onclick="syncFromServer(false)" title="รีเฟรชสต็อกล่าสุด">🔄 รีเฟรช</button>
-      <button id="roleBtn" class="top-pill gear-pill" onclick="openRoleModal()" title="เข้าตั้งค่าเจ้าของร้านหลังบ้าน (PIN: 0377)">⚙️</button>
+      <button id="roleBtn" class="top-pill gear-pill" onclick="openRoleModal()" title="เข้าตั้งค่าเจ้าของร้านหลังบ้าน">⚙️</button>
     </div>
   </header>
 
@@ -1867,7 +1882,7 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       } else {
         btn.className = 'top-pill gear-pill';
         btn.innerHTML = '⚙️';
-        btn.title = 'เข้าตั้งค่าเจ้าของร้านหลังบ้าน (PIN: 0377)';
+        btn.title = 'เข้าตั้งค่าเจ้าของร้านหลังบ้าน';
       }
     }
 
@@ -1892,7 +1907,7 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
           หากต้องการเข้าตั้งค่าหลังบ้าน ลบเมนู หรือรีเซตข้อมูลทดลอง กรุณากรอกรหัส <b>PIN เจ้าของร้าน</b>
         </p>
         <label>รหัส PIN เจ้าของร้าน</label>
-        <input id="switchPinInput" type="password" inputmode="numeric" placeholder="กรอก PIN เจ้าของร้าน (0377)" onkeydown="if(event.key==='Enter') submitRolePin()" />
+        <input id="switchPinInput" type="password" inputmode="numeric" placeholder="กรอกรหัส PIN เจ้าของร้าน" onkeydown="if(event.key==='Enter') submitRolePin()" />
         <div style="display:flex; gap:8px; margin-top:12px;">
           <button class="btn btn-primary" style="flex:1" onclick="submitRolePin()">🔓 เข้าตั้งค่าเจ้าของร้าน</button>
         </div>
@@ -2060,7 +2075,7 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
 
     function toggleReorderMode() {
       if (state.role !== 'owner') {
-        showToast('กรุณากดปุ่มฟันเฟือง ⚙️ ใส่ PIN เจ้าของร้าน (0377) ก่อนจัดเรียงลำดับครับ');
+        showToast('กรุณากดปุ่มฟันเฟือง ⚙️ ใส่ PIN เจ้าของร้าน ก่อนจัดเรียงลำดับครับ');
         openRoleModal();
         return;
       }
@@ -3842,7 +3857,7 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
 
     function openResetDataModal() {
       if (state.role !== 'owner') {
-        showToast('กรุณากดปุ่มฟันเฟือง ⚙️ ใส่ PIN เจ้าของร้าน (0377) ก่อนรีเซตข้อมูลครับ');
+        showToast('กรุณากดปุ่มฟันเฟือง ⚙️ ใส่ PIN เจ้าของร้าน ก่อนรีเซตข้อมูลครับ');
         openRoleModal();
         return;
       }
@@ -4031,7 +4046,7 @@ copy.shelfLifeDays = Math.max(1, Number(copy.shelfLifeDays || 3));
       ` : `
         <div class="panel-card" style="text-align:center;">
           <p style="margin:4px 0 10px; font-size:13.5px; color:#6b4b36;">ส่วนตั้งค่า Google Drive, LINE, จัดเรียงลำดับเค้ก และรีเซตข้อมูลทดลอง สำหรับเจ้าของร้านเท่านั้น</p>
-          <button class="btn btn-amber" onclick="openRoleModal()">⚙️ เข้าตั้งค่าเจ้าของร้านหลังบ้าน (PIN 0377)</button>
+          <button class="btn btn-amber" onclick="openRoleModal()">⚙️ เข้าตั้งค่าเจ้าของร้านหลังบ้าน</button>
         </div>
       `;
 
